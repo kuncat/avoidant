@@ -28,7 +28,7 @@ flowchart LR
 
 ## Build and test
 
-From this directory, with Node 24+ (including npm), Rust and wasm-pack installed:
+From this directory, with Node 26+ (including npm), Rust and wasm-pack installed:
 
 ```sh
 npm ci
@@ -57,7 +57,7 @@ solo custom maps remain available through their original path.
 
 ## Interactive local multiplayer
 
-One-time setup requires Node 24+ (including npm), Rust, and wasm-pack:
+One-time setup requires Node 26+ (including npm), Rust, and wasm-pack:
 
 ```sh
 # From the Avoidant repository root:
