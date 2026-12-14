@@ -31,6 +31,7 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
     bindings: {
       DATABASE_URL: "postgresql://test:test@db.test/kuncat",
       ALLOWED_ORIGINS: "https://games.example",
+      PACKAGED_TV_ORIGINS: "null,file://tv.example",
       ACCOUNT_API: "https://accounts.example",
     },
     outboundService: async (request) => {
@@ -172,6 +173,62 @@ test("login, origin and entitlement failures deny creation", async () => {
       headers: { Origin: "https://attacker.example" },
     });
     assert.equal(bad.status, 403);
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a packaged TV app is admitted on display routes whatever Origin its engine sends", async () => {
+  // An LG app is a local file. Measured on a TV: its POSTs carry `Origin: null`, its GETs
+  // none, its socket the app's file address. Display routes are guarded by their own
+  // capabilities (pairing claim, viewer and spectator tokens), never by Origin.
+  const mf = runtime();
+  try {
+    const created = await post(mf, "/matches", { map: "small", mode: "territory", bordering: false, turnBased: false, floodLimit: 3 });
+    const { id } = await created.json();
+    for (const origin of [undefined, "null", "file://tv.example"]) {
+      const from = (extra = {}) => ({ ...(origin === undefined ? {} : { Origin: origin }), ...extra });
+      const paired = await mf.dispatchFetch("https://game.example/tv", { method: "POST", headers: from() });
+      assert.equal(paired.status, 201, `pair from ${origin}`);
+      const pair = await paired.json();
+      const polled = await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, { headers: from({ Authorization: `TV ${pair.viewer}` }) });
+      assert.equal(polled.status, 200, `poll from ${origin}`);
+      // A reply to a request that named an origin names it back; one that named none does not.
+      assert.equal(polled.headers.get("Access-Control-Allow-Origin"), origin ?? null, `CORS for ${origin}`);
+      const attached = await mf.dispatchFetch(`https://game.example/tv/${pair.id}/attach`, {
+        method: "POST", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify({ claim: pair.claim, code: id }),
+      });
+      assert.equal(attached.status, 200);
+      const { display } = await (await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, { headers: from({ Authorization: `TV ${pair.viewer}` }) })).json();
+      const watched = await mf.dispatchFetch(`https://game.example/matches/${id}/watch`, { method: "POST", headers: from({ Authorization: `Spectator ${display.capability}` }) });
+      assert.equal(watched.status, 200, `watch from ${origin}`);
+      const socket = await mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${(await watched.json()).ticket}`, { headers: from({ Upgrade: "websocket" }) });
+      assert.equal(socket.status, 101, `socket from ${origin}`);
+      socket.webSocket.accept();
+      socket.webSocket.close();
+    }
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("account and player routes stay closed to a packaged app and to a missing Origin", async () => {
+  const mf = runtime();
+  try {
+    for (const origin of [undefined, "null", "file://tv.example", "file://other.example"]) {
+      const from = origin === undefined ? {} : { Origin: origin };
+      const create = await mf.dispatchFetch("https://game.example/matches", {
+        method: "POST", headers: { ...from, Authorization: "Bearer a", "Content-Type": "application/json" }, body: "{}",
+      });
+      assert.equal(create.status, 403, `create from ${origin}`);
+      const attach = await mf.dispatchFetch(`https://game.example/tv/${crypto.randomUUID()}/attach`, {
+        method: "POST", headers: { ...from, "Content-Type": "application/json" }, body: "{}",
+      });
+      assert.equal(attach.status, 403, `attach from ${origin}`);
+    }
+    // An unlisted file address is no TV.
+    const stranger = await mf.dispatchFetch("https://game.example/tv", { method: "POST", headers: { Origin: "file://other.example" } });
+    assert.equal(stranger.status, 403);
   } finally {
     await mf.dispose();
   }

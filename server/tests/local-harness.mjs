@@ -57,6 +57,7 @@ export async function startLocalMultiplayer({
       bindings: {
         DATABASE_URL: "postgresql://test:test@db.test/kuncat",
         ALLOWED_ORIGINS: [...new Set([`http://127.0.0.1:${webPort}`, browserOrigin])].join(","),
+        PACKAGED_TV_ORIGINS: "null,file://com.kuncat.carrom-webos",
         ACCOUNT_API: "https://accounts.test",
       },
       outboundService: async (request) => {

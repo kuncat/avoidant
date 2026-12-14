@@ -8,6 +8,7 @@
   "observability": { "enabled": true },
   "vars": {
     "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4321",
+    "PACKAGED_TV_ORIGINS": "null,file://com.kuncat.carrom-webos",
     "ACCOUNT_API": "http://localhost:8788",
   },
 }

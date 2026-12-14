@@ -146,6 +146,7 @@ test('sharing-code exchange accepts packaged displays and rejects unknown or fin
   room.saved = { id: crypto.randomUUID(), snapshot: { finished: false } };
   const env = {
     ALLOWED_ORIGINS: 'https://games.test',
+    PACKAGED_TV_ORIGINS: 'null',
     INVITATIONS: { resolve: async code => code === 'SHARECODE' ? { session: room.saved.id } : null },
     MATCHES: { idFromName: x => x, get: id => id.startsWith('watch-quota:') ? { fetch: async () => Response.json({}) } : room },
   };

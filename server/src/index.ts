@@ -25,6 +25,8 @@ interface Env extends HistoryEnv {
     resolve(code: string): Promise<{ session: string } | null>;
   };
   ALLOWED_ORIGINS: string;
+  /** Origins a packaged TV app sends (`null`, its file address), admitted on display routes only. */
+  PACKAGED_TV_ORIGINS: string;
   ACCOUNT_API: string;
 }
 interface TVPair {
@@ -93,10 +95,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const started = Date.now();
     const origin = request.headers.get("Origin") ?? "";
-    // Packaged webOS apps have an opaque origin. Only capability-authenticated
-    // display endpoints (and initial pairing) accept it; account/player APIs do not.
+    if (!env.PACKAGED_TV_ORIGINS) return json({ error: "PACKAGED_TV_ORIGINS is not configured" }, 503);
+    // A packaged TV app is a local file: its engine sends `null`, its file address, or no
+    // Origin at all, by request kind. Only capability-authenticated display endpoints (and
+    // initial pairing) accept these; account/player APIs do not.
     const displayPath = new URL(request.url).pathname;
-    const packagedDisplay = origin === "null" && (
+    const packagedDisplay = (origin === "" || env.PACKAGED_TV_ORIGINS.split(",").includes(origin)) && (
       displayPath === "/pair" ||
       /^\/tv(?:\/[a-f0-9-]{36})?$/.test(displayPath) ||
       /^\/matches\/[a-f0-9-]{36}\/(watch|socket)$/.test(displayPath)
@@ -104,7 +108,7 @@ export default {
     if (!packagedDisplay && !env.ALLOWED_ORIGINS.split(",").includes(origin))
       return json({ error: "Origin not allowed" }, 403);
     const cors = {
-      "Access-Control-Allow-Origin": origin,
+      ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
       "Access-Control-Allow-Headers": "Authorization, Content-Type",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       Vary: "Origin",

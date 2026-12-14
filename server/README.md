@@ -105,7 +105,9 @@ actual registration/login, configure the development identity and account servic
 ## Local and production configuration
 
 Set ACCOUNT_API to a configured Kuncat account Worker and ALLOWED_ORIGINS to exact
-client origins. The site supplies public configuration described in the sibling
+client origins. PACKAGED_TV_ORIGINS (required) lists what a packaged TV app sends as its
+origin (`null`, its file address); those, and requests with no Origin, are admitted on the
+TV display routes only, which carry their own capabilities. The site supplies public configuration described in the sibling
 `kuncat.com/games/.env.example`. No browser or test flag can bypass production auth.
 Local UI testing therefore needs a development identity tenant, or a test harness
 that replaces the external account service only inside Miniflare.
