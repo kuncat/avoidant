@@ -246,5 +246,19 @@
   "error_tv_pairing": "টিভিতে পৌঁছানো যায়নি। আবার টিভির কোড স্ক্যান করুন।",
   "field_public_game": "পাবলিক খেলা",
   "help_public_game": "খোলা খেলার তালিকায় দেখান, যাতে কুনক্যাট অ্যাকাউন্ট থাকলে যে কেউ খুঁজে যোগ দিতে পারে। ব্যক্তিগত খেলায় যোগ দিতে শেয়ার কোড লাগে।",
-  "status_public_unlisted": "এই মুহূর্তে খোলা খেলার তালিকা পূর্ণ, তাই খেলাটি ব্যক্তিগত রাখা হয়েছে। খেলোয়াড়দের ডাকতে কোডটি শেয়ার করুন।"
+  "status_public_unlisted": "এই মুহূর্তে খোলা খেলার তালিকা পূর্ণ, তাই খেলাটি ব্যক্তিগত রাখা হয়েছে। খেলোয়াড়দের ডাকতে কোডটি শেয়ার করুন।",
+  "commentary_start": "খেলা শুরু হয়েছে।",
+  "commentary_open": "{name} {count}টি সেল খুলেছেন।",
+  "commentary_take": "{name} {count}টি সেল দখল করেছেন।",
+  "commentary_sweep": "{name} এক চালে {count}টি সেল খুলেছেন।",
+  "commentary_count": "{name} পেয়েছেন {count}।",
+  "commentary_open_one": "{name} একটি সেল খুলেছেন।",
+  "commentary_void": "{name} শূন্য সেলে পড়েছেন।",
+  "commentary_pass": "{name} পালা ছেড়ে দিয়েছেন।",
+  "commentary_timeout": "{name}-এর সময় শেষ।",
+  "commentary_lead": "{name} এগিয়ে গেছেন।",
+  "commentary_level": "স্কোর সমান, {score}।",
+  "commentary_draw": "{score}-এ সমতায় শেষ।",
+  "commentary_complete": "সেশন শেষ। {score} পয়েন্ট।",
+  "commentary_win": "{name} {score} পয়েন্টে জিতেছেন।"
 }

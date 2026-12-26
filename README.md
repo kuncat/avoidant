@@ -135,6 +135,29 @@ A screen with its own sign-in hosts instead: it creates the match with `hostOnly
 renders `AvoidantSpectator` with a `HostSession` (`host`) in place of `spectator`. The
 component reports `MatchProgress` through `onprogress` and exposes `start()` and `again()`
 for the screen's own controls. Players see Play again beside Exit when a match ends.
+A shared screen (`spectator` or `host`) is a broadcast, not a control surface:
+
+- The camera is automatic (`src/lib/stage/director.ts`). It opens on the whole map, circling
+  it; goes to each play, framed to hold every cell that opened; stays while further plays land
+  inside the picture; leaves at once for a void; after a quiet spell shows where rival
+  territories meet or numbers border unopened ground; then pulls back. Moves are damped and a
+  long move pulls back and goes around the map. Nothing on the screen steers it.
+- Commentary (`src/lib/stage/commentary.ts`) captions each play, one line at a time, most
+  important first, and reads it aloud through the `voice` the host page passes
+  (`{ speak(text, locale), cancel() }`). Without a `voice` there are captions only.
+- The picture (`StageScene.svelte`) is drawn for TV chips: one opaque pass with color worked
+  out per vertex, void counts as one mesh cut from one picture of the digits, territory
+  patterns read from a texture, and no per-frame sorting. Each match's map is cut to
+  `STAGE_TRIANGLES` (`src/lib/stage/budget.ts`); every multiplayer map fits at the finest cut.
+  On the Google TV Streamer at 1920 by 1080 with antialiasing, all eight 320-cell shapes run
+  at 60 frames a second (the phone's renderer, turned at the same rate there: 6). A 5,000-cell
+  map, the most single-player setup allows, runs at 60 at the coarsest cut.
+
+To measure it, build the scripted-match fixture (`VITE_STAGE_FIXTURE=1 npx vite build`; the
+page is empty in any other build) and run `node server/tests/stage-fixture.mjs` for a desktop
+browser or `node server/tests/stage-device.mjs` for the TV app's web view on a device. Both
+state the variables they need.
+
 `CompetitiveConfig.tvPair` links a phone-created match to a pending TV display.
 The normal game menu hides solo mode during this setup.
 

@@ -10,10 +10,12 @@
   import ScoreSummary from "./ScoreSummary.svelte";
   import Board from "./board.svelte";
   import MapControls from "./MapControls.svelte";
+  import MatchStage, { type Voice } from "./MatchStage.svelte";
   import { generateMap } from "$lib/workers/mapgen-client";
   import mapOptions from "$lib/multiplayer/maps.json";
   import type { GameOptions } from "$lib/wasm/avoidant_wasm";
   import { revealSweep } from "$lib/multiplayer/reveal";
+  import { stageSubdivisions } from "$lib/stage/budget";
   import { MatchClient } from "$lib/multiplayer/client";
   import { forgetMatch, rememberMatch } from "$lib/multiplayer/current-match";
   import {
@@ -37,7 +39,7 @@
     spectator,
     host,
     onprogress,
-    cameraPan = false,
+    voice,
     onexit,
     setup,
     invitation,
@@ -47,12 +49,16 @@
     spectator?: SpectatorSession;
     host?: HostSession;
     onprogress?: (progress: MatchProgress) => void;
-    cameraPan?: boolean;
+    /** Reads a shared screen's commentary aloud. */
+    voice?: Voice;
     onexit: () => void;
     setup?: MultiplayerSetup;
     invitation?: string;
     playerName: string;
   } = $props();
+  /** What a shared screen renders at: its picture is scaled up to the screen from here. */
+  const STAGE_PIXELS = 1920 * 1080;
+  const STAGE_ANTIALIAS = true;
   /** A screen everyone looks at: it shows every score and holds no seat. */
   let display = $derived(!!spectator || !!host);
   let ended = $state(false);
@@ -63,8 +69,9 @@
   let connectionIssue = $state(false);
   let flat = $state(false);
   let matchId = $state("");
-  let snapshot = $state<MatchSnapshot>();
-  let geometry = $state<MapData>();
+  // Snapshots and maps are replaced whole and never changed in place: no deep tracking.
+  let snapshot = $state.raw<MatchSnapshot>();
+  let geometry = $state.raw<MapData>();
   let board = $state<BoardState>();
   let client: MatchClient | undefined;
   let geometryPromise: Promise<void> | undefined;
@@ -212,7 +219,12 @@
     geometryPromise ??= (async () => {
       const options = (mapOptions as Record<string, GameOptions>)[mapName];
       if (!options) throw new Error(m.error_unsupported_map());
-      const generated = await generateMap(options);
+      // A shared screen draws within a triangle budget; cells and their neighbors are the same.
+      const generated = await generateMap(
+        display
+          ? { ...options, terrainSubdivisions: stageSubdivisions(options.numCells) }
+          : options,
+      );
       flat = options.shape?.kind === "flat";
       if (disposed || generation !== connectionGeneration) return;
       if (
@@ -236,7 +248,9 @@
     })();
     try {
       await geometryPromise;
-      if (!disposed && generation === connectionGeneration && snapshot) renderSnapshot(snapshot);
+      // A shared screen animates its own picture from the snapshots.
+      if (!disposed && generation === connectionGeneration && snapshot && !display)
+        renderSnapshot(snapshot);
     } catch (e) {
       message = String(e);
       client?.close();
@@ -468,7 +482,7 @@
           </ScoreSummary>
         {/if}
         <div class="ml-auto flex gap-2">
-          {#if snapshot?.started && !snapshot.finished && snapshot.turn !== null}
+          {#if snapshot?.started && !snapshot.finished && snapshot.turn !== null && !display}
             <button
               class="btn btn-secondary"
               disabled={!canPlay}
@@ -575,7 +589,21 @@
       </div>
     </div>
   {/if}
-  {#if board && geometry}
+  {#if board && geometry && display && snapshot}
+    <div class="game-canvas-container h-full w-full">
+      {#key snapshot.play}
+        <MatchStage
+          {geometry}
+          {flat}
+          {snapshot}
+          name={displayName}
+          {voice}
+          pixels={STAGE_PIXELS}
+          antialias={STAGE_ANTIALIAS}
+        />
+      {/key}
+    </div>
+  {:else if board && geometry}
     <div class="game-canvas-container h-full w-full">
       <Canvas
         colorSpace="srgb-linear"
@@ -592,7 +620,7 @@
           owners={snapshot?.cells.map((c) => c.owner) ?? []}
           showZeroCounts={snapshot?.options.floodLimit !== null}
         />
-        <MapControls {flat} radius={geometry.boundsRadius} keyboard={display} pan={cameraPan} />
+        <MapControls {flat} radius={geometry.boundsRadius} />
       </Canvas>
     </div>
   {/if}
