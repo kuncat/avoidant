@@ -66,3 +66,107 @@ it.each([1000, 1011])(
     client.close();
   },
 );
+
+function fakeSockets() {
+  const sockets: FakeSocket[] = [];
+  class FakeSocket {
+    static OPEN = 1;
+    readyState = 1;
+    sent: string[] = [];
+    onmessage?: (event: { data: string }) => void;
+    onclose?: (event: { code: number }) => void;
+    constructor(public url: URL) {
+      sockets.push(this);
+    }
+    send(data: string) {
+      this.sent.push(data);
+    }
+    close() {}
+  }
+  vi.stubGlobal("WebSocket", FakeSocket);
+  return sockets;
+}
+const config = {
+  serverUrl: "https://game.example",
+  account: { token: async () => "token" },
+} as CompetitiveConfig;
+
+it("a hosting screen connects with its own credential, starts and asks for another match", async () => {
+  const sockets = fakeSockets();
+  const fetched = vi.fn();
+  vi.stubGlobal("fetch", fetched);
+  const request = vi.fn().mockResolvedValue({ ticket: "host-ticket" });
+  const client = new MatchClient(
+    config,
+    "match",
+    "",
+    vi.fn(),
+    vi.fn(),
+    () => "",
+    undefined,
+    undefined,
+    request,
+  );
+  await client.connect();
+  expect(request).toHaveBeenCalledWith("/matches/match/connect", { host: true });
+  expect(fetched).not.toHaveBeenCalled();
+  expect(sockets[0].url.searchParams.get("ticket")).toBe("host-ticket");
+  client.start();
+  client.again();
+  expect(sockets[0].sent.map((text) => JSON.parse(text))).toEqual([
+    { kind: "start" },
+    { kind: "again" },
+  ]);
+  client.close();
+});
+
+it("a display that only watches never sends", async () => {
+  const sockets = fakeSockets();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+  const client = new MatchClient(
+    config,
+    "match",
+    "",
+    vi.fn(),
+    vi.fn(),
+    () => "",
+    undefined,
+    "capability",
+  );
+  await client.connect();
+  client.start();
+  client.again();
+  expect(sockets[0].sent).toEqual([]);
+  client.close();
+});
+
+it("says when a finished room closed, and reconnects again once another match began", async () => {
+  vi.useFakeTimers();
+  try {
+    const sockets = fakeSockets();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+    const report = vi.fn();
+    const ended = vi.fn();
+    const client = new MatchClient(config, "match", "player", vi.fn(), report, () => "Name");
+    client.onended = ended;
+    await client.connect();
+    const snapshot = (finished: boolean, play: number) =>
+      sockets[0].onmessage!({
+        data: JSON.stringify({
+          type: "snapshot",
+          snapshot: { version: 1, finished, play, players: [] },
+        }),
+      });
+    snapshot(true, 0);
+    snapshot(false, 1);
+    sockets[0].onclose!({ code: 1006 });
+    expect(ended).not.toHaveBeenCalled();
+    expect(report).toHaveBeenCalledWith(expect.any(String), true);
+    snapshot(true, 1);
+    sockets[0].onclose!({ code: 1000 });
+    expect(ended).toHaveBeenCalledOnce();
+    client.close();
+  } finally {
+    vi.useRealTimers();
+  }
+});

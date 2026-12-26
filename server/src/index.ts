@@ -44,6 +44,10 @@ interface Saved {
   map: keyof typeof catalog;
   created: number;
   id?: string;
+  /** The seatless screen that created the room, as `host:<account>`. */
+  host?: string;
+  /** The history record of the match in play, once the room has been played again. */
+  history?: string;
   archived?: boolean;
   initial?: { format: 1; state: string; map: unknown; engine: string };
   eventCount?: number;
@@ -61,6 +65,8 @@ interface Attachment {
 }
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+/** How long a lobby waits for its start, and a finished room for another match. */
+const LOBBY_MS = 10 * 60_000;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
 async function boundedBody(request: Request, limit: number): Promise<string | null> {
@@ -105,7 +111,15 @@ export default {
       /^\/tv(?:\/[a-f0-9-]{36})?$/.test(displayPath) ||
       /^\/matches\/[a-f0-9-]{36}\/(watch|socket)$/.test(displayPath)
     );
-    if (!packagedDisplay && !env.ALLOWED_ORIGINS.split(",").includes(origin))
+    // A signed-in TV hosts with its device credential, which the account service verifies. Its
+    // engine first asks without one (a preflight), then sends `null` or no Origin.
+    const tvCredential = (request.headers.get("Authorization") ?? "").startsWith("TV ");
+    const packagedHost =
+      ["", "null"].includes(origin) &&
+      env.PACKAGED_TV_ORIGINS.split(",").includes("null") &&
+      (displayPath === "/matches" || /^\/matches\/[a-f0-9-]{36}\/connect$/.test(displayPath)) &&
+      (request.method === "OPTIONS" || (request.method === "POST" && tvCredential));
+    if (!packagedDisplay && !packagedHost && !env.ALLOWED_ORIGINS.split(",").includes(origin))
       return json({ error: "Origin not allowed" }, 403);
     const cors = {
       ...(origin ? { "Access-Control-Allow-Origin": origin } : {}),
@@ -231,7 +245,13 @@ export default {
             !(match && uuid.test(match[1]) && match[2] === "connect")))
       )
         return reply({ error: "Not found" }, 404);
-      const access = await authorizePlayer(request, env, "play", Date.now(), AVOIDANT_ACCESS);
+      const access = await authorizePlayer(
+        request,
+        packagedHost ? { ...env, ALLOWED_ORIGINS: `${env.ALLOWED_ORIGINS},null` } : env,
+        "play",
+        Date.now(),
+        AVOIDANT_ACCESS,
+      );
       if (!("account" in access)) return reply({ error: access.error }, access.status);
       const account = access.account;
       if (url.pathname === "/history" || historyPath) {
@@ -294,6 +314,7 @@ export default {
           !["collaborative", "territory"].includes(input.mode) ||
           typeof input.bordering !== "boolean" ||
           typeof input.turnBased !== "boolean" ||
+          (input.hostOnly !== undefined && typeof input.hostOnly !== "boolean") ||
           !(
             input.floodLimit === null ||
             (Number.isSafeInteger(input.floodLimit) &&
@@ -302,6 +323,8 @@ export default {
           )
         )
           return reply({ error: "Invalid match options" }, 400);
+        if (tvCredential && input.hostOnly !== true)
+          return reply({ error: "A TV hosts without a seat" }, 403);
         if (input.tvPair) {
           if (!uuid.test(input.tvPair.id) || !uuid.test(input.tvPair.claim))
             return reply({ error: "Invalid TV pairing" }, 400);
@@ -319,7 +342,11 @@ export default {
         response = await env.MATCHES.get(env.MATCHES.idFromName(id)).fetch(
           new Request("https://internal/create", {
             method: "POST",
-            body: JSON.stringify({ ...input, actor: account.id, id }),
+            body: JSON.stringify({
+              ...input,
+              actor: input.hostOnly ? `host:${account.id}` : account.id,
+              id,
+            }),
           }),
         );
         if (response.ok) {
@@ -360,11 +387,16 @@ export default {
             /[\u0000-\u001f\u007f-\u009f]/u.test(input.name))
         )
           return reply({ error: "Invalid player name" }, 400);
+        if (input.host !== undefined && typeof input.host !== "boolean")
+          return reply({ error: "Invalid host request" }, 400);
+        if (tvCredential && input.host !== true)
+          return reply({ error: "A TV hosts without a seat" }, 403);
         response = await env.MATCHES.get(env.MATCHES.idFromName(match![1])).fetch(
           new Request("https://internal/connect", {
             method: "POST",
             body: JSON.stringify({
-              actor: account.id,
+              actor: input.host ? `host:${account.id}` : account.id,
+              host: input.host === true,
               authExpires: account.expiresAt,
               name: input.name,
             }),
@@ -416,7 +448,7 @@ export class MatchRoom extends DurableObject<Env> {
       eventCount: (this.saved?.eventCount ?? 0) + (changed ? 1 : 0),
       // Reconnects and rejected moves must not postpone finished-room cleanup.
       cleanupAt: result.snapshot.finished
-        ? (this.saved?.cleanupAt ?? Date.now() + 60_000)
+        ? (this.saved?.cleanupAt ?? Date.now() + LOBBY_MS)
         : undefined,
     };
     // One atomic multi-key write commits the authoritative state and its journal entry.
@@ -439,7 +471,7 @@ export class MatchRoom extends DurableObject<Env> {
       ? saved.cleanupAt!
       : s.started
         ? Math.min(s.deadline, s.turn === null || !s.turnDeadline ? s.deadline : s.turnDeadline)
-        : this.saved.created + 10 * 60_000;
+        : this.saved.created + LOBBY_MS;
     await this.ctx.storage.setAlarm(alarm);
     if (s.finished) {
       try {
@@ -457,6 +489,7 @@ export class MatchRoom extends DurableObject<Env> {
       await this.ctx.storage.put("match", saved);
     }
     const snapshot = saved.snapshot;
+    const record = saved.history ?? saved.id!;
     if (saved.initial && !saved.replayKey) {
       const storage = this.ctx.storage;
       const encoder = new TextEncoder();
@@ -490,7 +523,7 @@ export class MatchRoom extends DurableObject<Env> {
         new Uint8Array(await crypto.subtle.digest("SHA-256", compressed)),
         (b) => b.toString(16).padStart(2, "0"),
       ).join("");
-      const key = `avoidant/${saved.id}/${hash}.ndjson.gz`;
+      const key = `avoidant/${record}/${hash}.ndjson.gz`;
       await this.environment.REPLAYS.put(key, compressed, {
         httpMetadata: { contentType: "application/gzip" },
       });
@@ -499,11 +532,11 @@ export class MatchRoom extends DurableObject<Env> {
       await this.ctx.storage.put("match", saved);
     }
     await saveHistory(this.environment, {
-      id: saved.id!,
+      id: record,
       map: saved.map,
       options: snapshot.options,
       startedAt: snapshot.startedAt,
-      finishedAt: snapshot.finishedAt ?? saved.cleanupAt! - 60_000,
+      finishedAt: snapshot.finishedAt ?? saved.cleanupAt! - LOBBY_MS,
       players: snapshot.players,
       // Legacy live rooms cannot recover a lost starting board or move log.
       initial: saved.initial ?? { format: 1, unavailable: true },
@@ -513,6 +546,60 @@ export class MatchRoom extends DurableObject<Env> {
     });
     saved.archived = true;
     await this.ctx.storage.put("match", saved);
+  }
+  /** Files the finished match, then returns the room to its lobby with whoever is connected. */
+  private async again(actor: string): Promise<string | null> {
+    const saved = this.saved!;
+    if (!saved.snapshot.finished) return "Cannot play again";
+    try {
+      await this.archive();
+    } catch {
+      return "Match history is unavailable; try again";
+    }
+    const present = this.ctx
+      .getWebSockets()
+      .filter((ws) => ws.readyState === 1)
+      .map((ws) => ws.deserializeAttachment() as Attachment)
+      .filter((peer) => !peer.readOnly)
+      .map((peer) => peer.actor);
+    const seed = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+    const result = await rules(saved.state, {
+      kind: "again",
+      actor,
+      seed,
+      present,
+      now: Date.now(),
+    });
+    if (result.error) return result.error;
+    // The next match has its own journal and history record; the room keeps its address.
+    while (true) {
+      const events = await this.ctx.storage.list({ prefix: "event:", limit: 128 });
+      if (!events.size) break;
+      await this.ctx.storage.delete([...events.keys()]);
+    }
+    this.saved = {
+      ...saved,
+      history: crypto.randomUUID(),
+      archived: false,
+      replayKey: undefined,
+      replaySha256: undefined,
+      initial: {
+        format: 1,
+        state: result.state,
+        map: catalog[saved.map].options,
+        engine: engineHash,
+      },
+      engines: [engineHash],
+      eventCount: 0,
+      cleanupAt: undefined,
+      created: Date.now(),
+    };
+    await this.persist(result);
+    metric("avoidant", "room.again");
+    this.broadcast();
+    return null;
   }
   private broadcast() {
     const payload = JSON.stringify({
@@ -591,6 +678,7 @@ export class MatchRoom extends DurableObject<Env> {
           turnSeconds?: number | null;
           actor: string;
           id: string;
+          hostOnly?: boolean;
         };
         const seed = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
           b.toString(16).padStart(2, "0"),
@@ -601,6 +689,7 @@ export class MatchRoom extends DurableObject<Env> {
           fraction: 0.15625,
           seed,
           actor: input.actor,
+          hostOnly: input.hostOnly === true,
           options: {
             mode: input.mode,
             bordering: input.bordering,
@@ -618,6 +707,7 @@ export class MatchRoom extends DurableObject<Env> {
           map: input.map,
           created: Date.now(),
           id: input.id,
+          host: input.hostOnly === true ? input.actor : undefined,
           initial: {
             format: 1,
             state: result.state,
@@ -684,21 +774,27 @@ export class MatchRoom extends DurableObject<Env> {
         return json({ ticket });
       }
       if (url.pathname === "/connect") {
-        const { actor, authExpires, name } = (await request.json()) as {
+        const { actor, host, authExpires, name } = (await request.json()) as {
           actor: string;
+          host: boolean;
           authExpires: number;
           name?: string;
         };
-        const command = {
-          kind: "join",
-          actor,
-          name,
-          now: Date.now(),
-        };
-        const result = await rules(this.saved.state, command);
-        await this.persist(result, command);
-        metric("avoidant", "room.join", 1, result.error ? "unavailable" : "ok");
-        if (result.error) return json({ error: result.error }, 409);
+        if (host) {
+          // The screen that created the room controls it and takes no seat.
+          if (this.saved.host !== actor) return json({ error: "Not this game's host" }, 403);
+        } else {
+          const command = {
+            kind: "join",
+            actor,
+            name,
+            now: Date.now(),
+          };
+          const result = await rules(this.saved.state, command);
+          await this.persist(result, command);
+          metric("avoidant", "room.join", 1, result.error ? "unavailable" : "ok");
+          if (result.error) return json({ error: result.error }, 409);
+        }
         const ticket = crypto.randomUUID();
         const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({ prefix: "ticket:" });
         // Bounded transient tickets, including reconnects that never upgraded.
@@ -795,6 +891,11 @@ export class MatchRoom extends DurableObject<Env> {
       ws.serializeAttachment(a);
       try {
         const input = JSON.parse(message);
+        if (input.kind === "again") {
+          const error = await this.again(a.actor);
+          if (error) ws.send(JSON.stringify({ type: "error", error }));
+          return;
+        }
         let command: unknown;
         if (input.kind === "start") command = { kind: "start", actor: a.actor, now: Date.now() };
         else if (

@@ -36,7 +36,17 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
     },
     outboundService: async (request) => {
       if (new URL(request.url).pathname === "/sql") return (await pg).fetch(request);
-      const token = request.headers.get("Authorization");
+      const path = new URL(request.url).pathname;
+      const credential = request.headers.get("Authorization");
+      // A TV's device credential answers on its own route as the account that approved it.
+      const token =
+        path === "/v1/tv/me"
+          ? credential === TV_CREDENTIAL
+            ? "Bearer a"
+            : null
+          : path === "/v1/me"
+            ? credential
+            : null;
       if (!["Bearer a", "Bearer b", "Bearer c"].includes(token))
         return Response.json({ error: "Unauthorized" }, { status: 401 });
       return Response.json({
@@ -55,6 +65,48 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
     }
   };
   return mf;
+}
+const TV_CREDENTIAL = `TV ABCDEFGH.${"0a".repeat(32)}`;
+const territory = {
+  map: "small",
+  mode: "territory",
+  bordering: false,
+  turnBased: true,
+  floodLimit: 0,
+  turnSeconds: null,
+};
+/** A socket for a screen that hosts without a seat. */
+async function hostSocket(mf, id, from) {
+  const connected = await mf.dispatchFetch(`https://game.example/matches/${id}/connect`, {
+    method: "POST",
+    headers: from,
+    body: JSON.stringify({ host: true }),
+  });
+  assert.equal(connected.status, 200);
+  const upgrade = await mf.dispatchFetch(
+    `https://game.example/matches/${id}/socket?ticket=${(await connected.json()).ticket}`,
+    { headers: { ...(from.Origin ? { Origin: from.Origin } : {}), Upgrade: "websocket" } },
+  );
+  assert.equal(upgrade.status, 101);
+  const errors = [];
+  upgrade.webSocket.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    if (message.type === "error") errors.push(message.error);
+  });
+  upgrade.webSocket.accept();
+  return { ws: upgrade.webSocket, errors };
+}
+/** Three passes end a two-player turn-based match after one claim. */
+async function playOut(a, b, play) {
+  const current = (m) => m.type === "snapshot" && m.snapshot.play === play;
+  await a.next((m) => current(m) && m.snapshot.started);
+  a.ws.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell: 0 } }));
+  await b.next((m) => current(m) && m.snapshot.turn === 1);
+  b.ws.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "pass" } }));
+  await a.next((m) => current(m) && m.snapshot.players[1]?.sequence === 1);
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  a.ws.send(JSON.stringify({ kind: "move", sequence: 2, action: { kind: "pass" } }));
+  return (await b.next((m) => current(m) && m.snapshot.finished)).snapshot;
 }
 const headers = (actor = "a") => ({
   Origin: "https://games.example",
@@ -672,4 +724,130 @@ test('public discovery is opt-in and disappears on start, with free players allo
     assert.ok(!games.some(room => room.id === id));
     host.ws.close(); guest.ws.close();
   } finally { await mf.dispose(); }
+});
+
+test("a signed-in TV hosts without a seat, from a packaged app or a browser", async () => {
+  const mf = runtime();
+  try {
+    for (const from of [
+      { Origin: "null", Authorization: TV_CREDENTIAL, "Content-Type": "application/json" },
+      { Authorization: TV_CREDENTIAL, "Content-Type": "application/json" },
+      headers("a"),
+    ]) {
+      const tv = from.Authorization === TV_CREDENTIAL;
+      const send = (path, body) =>
+        mf.dispatchFetch(`https://game.example${path}`, {
+          method: "POST",
+          headers: from,
+          body: JSON.stringify(body),
+        });
+      if (from.Origin === "null") {
+        // The engine asks before it sends a credential from a local file.
+        const preflight = await mf.dispatchFetch("https://game.example/matches", {
+          method: "OPTIONS",
+          headers: { Origin: "null", "Access-Control-Request-Method": "POST" },
+        });
+        assert.equal(preflight.status, 200);
+        assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "null");
+      }
+      // A TV's credential never takes a seat.
+      if (tv) assert.equal((await send("/matches", territory)).status, 403);
+      const created = await send("/matches", { ...territory, hostOnly: true });
+      assert.equal(created.status, 201);
+      const { id } = await created.json();
+      if (tv) assert.equal((await send(`/matches/${id}/connect`, { name: "TV" })).status, 403);
+      const screen = await hostSocket(mf, id, from);
+      // The account that approved the TV still joins from a phone as a player.
+      const a = await connect(mf, id, "a", "Asha");
+      assert.equal((await post(mf, `/matches/${id}/connect`, { host: true }, "b")).status, 403);
+      screen.ws.send(JSON.stringify({ kind: "start" }));
+      const b = await connect(mf, id, "b", "Bela");
+      const lobby = (await b.next((m) => m.type === "snapshot")).snapshot;
+      assert.equal(lobby.hosted, true);
+      assert.equal(lobby.started, false);
+      assert.deepEqual(
+        lobby.players.map((p) => p.name),
+        ["Asha", "Bela"],
+      );
+      screen.ws.send(JSON.stringify({ kind: "start" }));
+      await a.next((m) => m.type === "snapshot" && m.snapshot.started);
+      screen.ws.send(
+        JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell: 0 } }),
+      );
+      await a.next((m) => m.type === "snapshot" && m.snapshot.started);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      assert.deepEqual(screen.errors, ["Cannot start match", "Not a player"]);
+      for (const socket of [screen, a, b]) socket.ws.close();
+    }
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("play again keeps the room, its players and code, and files each match in history", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", { ...territory, hostOnly: true })).json();
+    const screen = await hostSocket(mf, id, headers("a"));
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Bela");
+    b.ws.send(JSON.stringify({ kind: "again" }));
+    assert.equal((await b.next((m) => m.type === "error")).error, "Cannot play again");
+    screen.ws.send(JSON.stringify({ kind: "start" }));
+    const first = await playOut(a, b, 0);
+    assert.equal(first.players[0].score, 1);
+    // A player asks; everyone connected returns to the lobby in the same seats.
+    b.ws.send(JSON.stringify({ kind: "again" }));
+    const lobby = (await a.next((m) => m.type === "snapshot" && m.snapshot.play === 1)).snapshot;
+    assert.equal(lobby.started, false);
+    assert.equal(lobby.finished, false);
+    assert.deepEqual(
+      lobby.players.map((p) => [p.name, p.score, p.sequence]),
+      [
+        ["Asha", 0, 0],
+        ["Bela", 0, 0],
+      ],
+    );
+    assert.ok(lobby.cells.every((c) => !c.revealed));
+    screen.ws.send(JSON.stringify({ kind: "start" }));
+    await playOut(a, b, 1);
+    // The screen asks next; a player whose socket closed is not carried over.
+    b.ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    screen.ws.send(JSON.stringify({ kind: "again" }));
+    const third = (await a.next((m) => m.type === "snapshot" && m.snapshot.play === 2)).snapshot;
+    assert.deepEqual(
+      third.players.map((p) => p.name),
+      ["Asha"],
+    );
+    // The same address still admits a new player.
+    const c = await connect(mf, id, "c", "Chitra");
+    assert.deepEqual(
+      (await c.next((m) => m.type === "snapshot")).snapshot.players.map((p) => p.name),
+      ["Asha", "Chitra"],
+    );
+    const { matches } = await (
+      await mf.dispatchFetch("https://game.example/history", { headers: headers("b") })
+    ).json();
+    assert.equal(matches.length, 2);
+    assert.equal(new Set(matches.map((m) => m.id)).size, 2);
+    assert.ok(matches.some((m) => m.id === id));
+    for (const match of matches) {
+      const response = await mf.dispatchFetch(`https://game.example/history/${match.id}/replay`, {
+        headers: headers("b"),
+      });
+      assert.equal(response.status, 200);
+      const verified = await replay(Buffer.from(await response.arrayBuffer()), async (hash) =>
+        (
+          await mf.dispatchFetch(`https://game.example/history/${match.id}/engines/${hash}`, {
+            headers: headers("a"),
+          })
+        ).text(),
+      );
+      assert.equal(verified.moves, 3);
+    }
+    for (const socket of [screen, a, c]) socket.ws.close();
+  } finally {
+    await mf.dispose();
+  }
 });

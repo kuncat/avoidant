@@ -156,6 +156,7 @@
   "action_copy_invitation": "Copy invitation link",
   "text_waiting_lobby": "Waiting in lobby. Share the invitation link; the host starts once everyone has joined.",
   "action_start_match": "Start match",
+  "action_play_again": "Play again",
   "status_session_complete": "Session complete",
   "status_match_complete": "Match complete",
   "status_draw": "Draw",
@@ -254,5 +255,19 @@
   "error_tv_pairing": "Couldn’t reach the TV. Scan its code again.",
   "field_public_game": "Public game",
   "help_public_game": "List this game in open games so anyone with a Kuncat account can find and join it. Private games need the sharing code.",
-  "status_public_unlisted": "The open games list is full right now, so this game is private. Share the code to invite players."
+  "status_public_unlisted": "The open games list is full right now, so this game is private. Share the code to invite players.",
+  "commentary_start": "We're under way.",
+  "commentary_open": "{name} opens {count} cells.",
+  "commentary_take": "{name} takes {count} cells.",
+  "commentary_sweep": "{name} clears {count} cells in one move.",
+  "commentary_count": "{name} finds a {count}.",
+  "commentary_open_one": "{name} opens a cell.",
+  "commentary_void": "{name} hits a void.",
+  "commentary_pass": "{name} passes.",
+  "commentary_timeout": "{name} runs out of time.",
+  "commentary_lead": "{name} takes the lead.",
+  "commentary_level": "Scores level at {score}.",
+  "commentary_draw": "It ends level at {score}.",
+  "commentary_complete": "Session over. {score} points.",
+  "commentary_win": "{name} wins with {score} points."
 }

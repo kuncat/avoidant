@@ -17,6 +17,20 @@ export interface SpectatorSession {
   capability: string;
   invitationUrl?: string;
 }
+/** A screen that hosts a match without a seat, using its own credential. */
+export interface HostSession {
+  id: string;
+  /** A JSON POST to the game server that carries the screen's credential. */
+  request(path: string, body: unknown): Promise<unknown>;
+}
+/** What a hosting screen needs to offer its own controls. */
+export interface MatchProgress {
+  started: boolean;
+  finished: boolean;
+  players: number;
+  /** The room closed after its last match. */
+  ended: boolean;
+}
 export interface CompetitiveConfig {
   tvPair?: { id: string; claim: string };
   serverUrl: string;
@@ -38,6 +52,10 @@ export interface MatchSnapshot {
   deadline: number;
   startedAt: number | null;
   finishedAt: number | null;
+  /** A screen without a seat may start the match. */
+  hosted: boolean;
+  /** Matches this room has returned to its lobby from. */
+  play: number;
   options: {
     mode: "collaborative" | "territory";
     bordering: boolean;

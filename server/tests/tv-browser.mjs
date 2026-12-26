@@ -105,22 +105,23 @@ try {
   const b = await phone("Guest");
   await b.goto(`${h.url}avoidant/?match=${matchId}`);
   await a.getByRole("button", { name: "Start match", exact: true }).click();
-  await tv.getByRole("button", { name: "Map ↔ ↕" }).waitFor();
+  await tv.getByRole("button", { name: "Hide QR", exact: true }).waitFor();
   await tv.locator("canvas").waitFor().catch(async e => { console.error(await tv.locator("body").innerText()); await tv.screenshot({path: "/tmp/packaged-tv-failure.png"}); throw e; });
   await tv.waitForTimeout(1500);
   await tv.screenshot({ path: "/tmp/avoidant-tv-before.png" });
-  await tv.getByRole("button", { name: "Map ↔ ↕" }).click();
+  // The camera is nobody's to steer: it moves by itself, and the remote stays on the controls.
   const before = await tv.locator("canvas").screenshot();
-  for (let i = 0; i < 8; i++) await tv.keyboard.press("ArrowRight");
-  await tv.waitForTimeout(200);
+  await tv.waitForTimeout(1000);
   const after = await tv.locator("canvas").screenshot();
-  assert.notDeepEqual(before, after, "TV arrow keys must move the camera");
-  await tv.getByRole("button", { name: "Orbit", exact: true }).click();
-  await tv.keyboard.press("ArrowUp");
+  assert.notDeepEqual(before, after, "The TV's camera must move by itself");
+  assert.equal(await tv.getByRole("button", { name: /Map|Orbit|Pan/ }).count(), 0);
   assert.equal(
-    await tv.getByRole("button", { name: "Pan", exact: true }).getAttribute("aria-pressed"),
-    "true",
+    await tv.evaluate(() => !!document.activeElement?.closest(".tv-toolbar")),
+    true,
+    "The remote must be on the TV's controls",
   );
+  await tv.keyboard.press("ArrowRight");
+  assert.equal(await tv.evaluate(() => !!document.activeElement?.closest(".tv-toolbar")), true);
   await tv.getByRole("button", { name: "Hide QR", exact: true }).click();
   assert.equal(await tv.getByAltText("Join Avoidant on your phone").count(), 0);
   await tv.keyboard.press("q");
@@ -131,15 +132,14 @@ try {
   if (packaged) await tv.getByRole("button", { name: "Avoidant", exact: true }).click();
   await tv.locator("canvas").waitFor();
   if (packaged) {
+    // Back leaves the game: there is no map to step back from.
     assert.equal(await tv.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "BrowserBack", cancelable: true }))), false);
-    assert.equal(await tv.getByRole("button", { name: "Map ↔ ↕" }).evaluate(el => el === document.activeElement), true);
-    await tv.getByRole("button", { name: "Games", exact: true }).click();
     await tv.getByRole("heading", { name: "Kuncat Games", exact: true }).waitFor();
     assert.equal(await tv.evaluate(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "BrowserBack", cancelable: true }))), true);
   }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: launcher TV mode, phone host + join, spectator rendering, arrow controls, and TV reload",
+    "PASS: launcher TV mode, phone host + join, spectator rendering, a camera that moves by itself, and TV reload",
   );
 } finally {
   await browser?.close();

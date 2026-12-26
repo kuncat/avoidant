@@ -107,7 +107,9 @@ actual registration/login, configure the development identity and account servic
 Set ACCOUNT_API to a configured Kuncat account Worker and ALLOWED_ORIGINS to exact
 client origins. PACKAGED_TV_ORIGINS (required) lists what a packaged TV app sends as its
 origin (`null`, its file address); those, and requests with no Origin, are admitted on the
-TV display routes only, which carry their own capabilities. The site supplies public configuration described in the sibling
+TV display routes, which carry their own capabilities, and on `POST /matches` and
+`POST /matches/:id/connect` when the request carries a TV device credential
+(`Authorization: TV …`), which the account service verifies. The site supplies public configuration described in the sibling
 `kuncat.com/games/.env.example`. No browser or test flag can bypass production auth.
 Local UI testing therefore needs a development identity tenant, or a test harness
 that replaces the external account service only inside Miniflare.
@@ -120,8 +122,8 @@ Billing/checkout is not implemented.
 
 Current bounds: 2–8 players for collaborative and territory, 16 sockets per room, 60 lobby
 requests/account/hour, 10 messages/socket/second, 400 ms action cooldown, host-configured
-turns (1–86400 seconds or disabled; default 30), matches (1–1440 minutes from start; default 20), 10-minute unstarted-lobby expiry, one-minute completed
-match retention. Persisted rules version is checked on every transition. Login
+turns (1–86400 seconds or disabled; default 30), matches (1–1440 minutes from start; default 20), 10-minute unstarted-lobby expiry, 10-minute completed
+match retention (the time players have to play again). Persisted rules version is checked on every transition. Login
 expiry is enforced on moves; reconnect obtains fresh verified authorization.
 
 Potential production follow-ups: fair-start evaluation,
@@ -190,3 +192,17 @@ canvas renderer, and requires Playwright Chromium and installed server build
 tools. Its optional arguments are the output directory and Karrom `board.ts`
 path. Change the asset version directory and image URL prefix together when
 replacing published artwork, since images are immutable-cacheable.
+
+## Hosting from a screen, and playing again
+
+`POST /matches` with `hostOnly: true` creates a room whose creator holds no seat: a TV, or a
+browser in TV mode. That screen connects with `POST /matches/:id/connect` and `{"host": true}`,
+and its socket may send `start` and `again` but never a move. A TV device credential is
+accepted only for these two host requests. The account that approved the TV still joins from
+a phone as a player. The first seated player may start too.
+
+After a match finishes, any seated player or the hosting screen sends `{"kind": "again"}`. The
+finished match is filed in history, then the room returns to its lobby under the same address
+and sharing code with the players whose sockets are open, on a new board. `snapshot.play`
+counts these returns. Each match has its own history record and replay; the first keeps the
+room's id.

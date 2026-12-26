@@ -10,10 +10,12 @@
   import ScoreSummary from "./ScoreSummary.svelte";
   import Board from "./board.svelte";
   import MapControls from "./MapControls.svelte";
+  import MatchStage, { type Voice } from "./MatchStage.svelte";
   import { generateMap } from "$lib/workers/mapgen-client";
   import mapOptions from "$lib/multiplayer/maps.json";
   import type { GameOptions } from "$lib/wasm/avoidant_wasm";
   import { revealSweep } from "$lib/multiplayer/reveal";
+  import { stageSubdivisions } from "$lib/stage/budget";
   import { MatchClient } from "$lib/multiplayer/client";
   import { forgetMatch, rememberMatch } from "$lib/multiplayer/current-match";
   import {
@@ -22,6 +24,8 @@
     type BoardPulse,
     type MultiplayerSetup,
     type CompetitiveConfig,
+    type HostSession,
+    type MatchProgress,
     type MatchSnapshot,
     type SpectatorSession,
   } from "$lib/multiplayer/types";
@@ -33,7 +37,9 @@
   let {
     config,
     spectator,
-    cameraPan = false,
+    host,
+    onprogress,
+    voice,
     onexit,
     setup,
     invitation,
@@ -41,12 +47,21 @@
   }: {
     config: CompetitiveConfig;
     spectator?: SpectatorSession;
-    cameraPan?: boolean;
+    host?: HostSession;
+    onprogress?: (progress: MatchProgress) => void;
+    /** Reads a shared screen's commentary aloud. */
+    voice?: Voice;
     onexit: () => void;
     setup?: MultiplayerSetup;
     invitation?: string;
     playerName: string;
   } = $props();
+  /** What a shared screen renders at: its picture is scaled up to the screen from here. */
+  const STAGE_PIXELS = 1920 * 1080;
+  const STAGE_ANTIALIAS = true;
+  /** A screen everyone looks at: it shows every score and holds no seat. */
+  let display = $derived(!!spectator || !!host);
+  let ended = $state(false);
   let account = $state<{ id: string; capabilities: string[] } | null>(null);
   let message = $state("");
   let discoveryNotice = $state("");
@@ -54,8 +69,9 @@
   let connectionIssue = $state(false);
   let flat = $state(false);
   let matchId = $state("");
-  let snapshot = $state<MatchSnapshot>();
-  let geometry = $state<MapData>();
+  // Snapshots and maps are replaced whole and never changed in place: no deep tracking.
+  let snapshot = $state.raw<MatchSnapshot>();
+  let geometry = $state.raw<MapData>();
   let board = $state<BoardState>();
   let client: MatchClient | undefined;
   let geometryPromise: Promise<void> | undefined;
@@ -149,7 +165,7 @@
   }
   let myIndex = $derived(snapshot?.players.findIndex((p) => p.id === account?.id) ?? -1);
   let canPlay = $derived(
-    !spectator &&
+    !display &&
       !!snapshot?.started &&
       !snapshot.finished &&
       (snapshot.turn === null || snapshot.turn === myIndex),
@@ -160,8 +176,9 @@
     void (async () => {
       try {
         await init();
-        if (spectator) {
-          matchId = spectator.id;
+        const shown = spectator ?? host;
+        if (shown) {
+          matchId = shown.id;
           await join();
           return;
         }
@@ -184,6 +201,11 @@
   async function receive(next: MatchSnapshot, mapName: string, neighbors: number[][]) {
     const generation = connectionGeneration;
     if (snapshot && next.revision < snapshot.revision) return;
+    if (snapshot && next.play !== snapshot.play) {
+      // Another match on a new board: nothing of the last one animates into it.
+      resetAnimations();
+      if (account && !display) rememberMatch(matchId, account.id);
+    }
     snapshot = next;
     message = "";
     connectionIssue = false;
@@ -197,7 +219,12 @@
     geometryPromise ??= (async () => {
       const options = (mapOptions as Record<string, GameOptions>)[mapName];
       if (!options) throw new Error(m.error_unsupported_map());
-      const generated = await generateMap(options);
+      // A shared screen draws within a triangle budget; cells and their neighbors are the same.
+      const generated = await generateMap(
+        display
+          ? { ...options, terrainSubdivisions: stageSubdivisions(options.numCells) }
+          : options,
+      );
       flat = options.shape?.kind === "flat";
       if (disposed || generation !== connectionGeneration) return;
       if (
@@ -221,7 +248,9 @@
     })();
     try {
       await geometryPromise;
-      if (!disposed && generation === connectionGeneration && snapshot) renderSnapshot(snapshot);
+      // A shared screen animates its own picture from the snapshots.
+      if (!disposed && generation === connectionGeneration && snapshot && !display)
+        renderSnapshot(snapshot);
     } catch (e) {
       message = String(e);
       client?.close();
@@ -237,9 +266,24 @@
       return;
     if (canPlay && player) client?.move(player.sequence + 1, { kind: "select", cell });
   }
+  export function start() {
+    client?.start();
+  }
+  export function again() {
+    client?.again();
+  }
+  $effect(() => {
+    if (snapshot)
+      onprogress?.({
+        started: snapshot.started,
+        finished: snapshot.finished,
+        players: snapshot.players.length,
+        ended,
+      });
+  });
   async function join() {
-    if (!account && !spectator) return;
-    if (!spectator) {
+    if (!account && !display) return;
+    if (!display) {
       sessionStorage.setItem("avoidant:competitiveMatch", matchId);
       if (account) rememberMatch(matchId, account.id);
     }
@@ -266,15 +310,18 @@
         invitationUrl = url;
       },
       spectator?.capability,
+      host?.request,
     );
+    ended = false;
+    client.onended = () => (ended = true);
     const url = new SvelteURL(window.location.href);
     url.search = "";
     url.hash = "";
     url.searchParams.set("match", matchId);
     invitationUrl = url.toString();
-    if (!spectator) history.replaceState(null, "", url);
+    if (!display) history.replaceState(null, "", url);
     await client.connect();
-    if (config.tvPair && !spectator) await showOnTV(config.tvPair);
+    if (config.tvPair && !display) await showOnTV(config.tvPair);
   }
   /** A phone that scanned a TV's code and then joined a game sends that game to the TV. */
   async function showOnTV(pair: { id: string; claim: string }) {
@@ -294,7 +341,7 @@
     }
   }
   $effect(() => {
-    if (snapshot?.finished && !spectator) forgetMatch();
+    if (snapshot?.finished && !display) forgetMatch();
   });
   async function create() {
     try {
@@ -349,7 +396,7 @@
     <div class="panel-shell panel-header w-full max-w-full">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="panel-title text-lg font-semibold tracking-wide">Avoidant</h1>
-        {#if spectator && snapshot}
+        {#if display && snapshot}
           <div class="flex flex-wrap gap-4" aria-label="Player scores">
             {#each snapshot.players as p, i (p.id)}<span style:color={PLAYER_COLORS[i]}
                 >{displayName(i)} · {p.score}</span
@@ -368,7 +415,7 @@
                       .toLocaleString(getLocale()),
                   })}</strong
                 >
-              {:else if !spectator}
+              {:else if !display}
                 {m.label_score()}:
                 <strong>{(player?.score ?? 0).toLocaleString(getLocale())}</strong>
               {/if}
@@ -435,13 +482,16 @@
           </ScoreSummary>
         {/if}
         <div class="ml-auto flex gap-2">
-          {#if snapshot?.started && !snapshot.finished && snapshot.turn !== null}
+          {#if snapshot?.started && !snapshot.finished && snapshot.turn !== null && !display}
             <button
               class="btn btn-secondary"
               disabled={!canPlay}
               onclick={() => player && client?.move(player.sequence + 1, { kind: "pass" })}
               >{m.action_pass()}</button
             >
+          {/if}
+          {#if snapshot?.finished && !display && !ended}
+            <button class="btn btn-primary" onclick={again}>{m.action_play_again()}</button>
           {/if}
           <button class="btn btn-error" onclick={leave}>{m.action_exit()}</button>
         </div>
@@ -454,7 +504,7 @@
       {#if message}
         <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <p role="status" class="text-amber-300">{message}</p>
-          {#if connectionIssue && !spectator}
+          {#if connectionIssue && !display}
             <button class="btn btn-secondary" onclick={() => config.account.login()}
               >{m.action_login_again()}</button
             >
@@ -466,7 +516,7 @@
       {/if}
     </div>
   </div>
-  {#if !snapshot?.started && !spectator}
+  {#if !snapshot?.started && !display}
     <div class="panel-wrapper panel-wrapper-card fixed inset-x-0 z-10 flex justify-center px-3">
       <div class="panel-shell panel-card w-full max-w-md space-y-4 py-6 text-slate-700">
         {#if !account}
@@ -539,7 +589,21 @@
       </div>
     </div>
   {/if}
-  {#if board && geometry}
+  {#if board && geometry && display && snapshot}
+    <div class="game-canvas-container h-full w-full">
+      {#key snapshot.play}
+        <MatchStage
+          {geometry}
+          {flat}
+          {snapshot}
+          name={displayName}
+          {voice}
+          pixels={STAGE_PIXELS}
+          antialias={STAGE_ANTIALIAS}
+        />
+      {/key}
+    </div>
+  {:else if board && geometry}
     <div class="game-canvas-container h-full w-full">
       <Canvas
         colorSpace="srgb-linear"
@@ -556,7 +620,7 @@
           owners={snapshot?.cells.map((c) => c.owner) ?? []}
           showZeroCounts={snapshot?.options.floodLimit !== null}
         />
-        <MapControls {flat} radius={geometry.boundsRadius} keyboard={!!spectator} pan={cameraPan} />
+        <MapControls {flat} radius={geometry.boundsRadius} />
       </Canvas>
     </div>
   {/if}
