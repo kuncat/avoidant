@@ -131,6 +131,10 @@ capacity for players. Reconnects reuse the credential and replace the old displa
 socket. Up to 128 credentials are retained, pruning the oldest inactive credentials.
 The server enforces read-only sockets independently of UI controls. Spectators
 receive the same redacted snapshot as players and do not consume player seats.
+A screen with its own sign-in hosts instead: it creates the match with `hostOnly`, then
+renders `AvoidantSpectator` with a `HostSession` (`host`) in place of `spectator`. The
+component reports `MatchProgress` through `onprogress` and exposes `start()` and `again()`
+for the screen's own controls. Players see Play again beside Exit when a match ends.
 `CompetitiveConfig.tvPair` links a phone-created match to a pending TV display.
 The normal game menu hides solo mode during this setup.
 

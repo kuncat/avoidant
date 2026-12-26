@@ -22,6 +22,8 @@
     type BoardPulse,
     type MultiplayerSetup,
     type CompetitiveConfig,
+    type HostSession,
+    type MatchProgress,
     type MatchSnapshot,
     type SpectatorSession,
   } from "$lib/multiplayer/types";
@@ -33,6 +35,8 @@
   let {
     config,
     spectator,
+    host,
+    onprogress,
     cameraPan = false,
     onexit,
     setup,
@@ -41,12 +45,17 @@
   }: {
     config: CompetitiveConfig;
     spectator?: SpectatorSession;
+    host?: HostSession;
+    onprogress?: (progress: MatchProgress) => void;
     cameraPan?: boolean;
     onexit: () => void;
     setup?: MultiplayerSetup;
     invitation?: string;
     playerName: string;
   } = $props();
+  /** A screen everyone looks at: it shows every score and holds no seat. */
+  let display = $derived(!!spectator || !!host);
+  let ended = $state(false);
   let account = $state<{ id: string; capabilities: string[] } | null>(null);
   let message = $state("");
   let discoveryNotice = $state("");
@@ -149,7 +158,7 @@
   }
   let myIndex = $derived(snapshot?.players.findIndex((p) => p.id === account?.id) ?? -1);
   let canPlay = $derived(
-    !spectator &&
+    !display &&
       !!snapshot?.started &&
       !snapshot.finished &&
       (snapshot.turn === null || snapshot.turn === myIndex),
@@ -160,8 +169,9 @@
     void (async () => {
       try {
         await init();
-        if (spectator) {
-          matchId = spectator.id;
+        const shown = spectator ?? host;
+        if (shown) {
+          matchId = shown.id;
           await join();
           return;
         }
@@ -184,6 +194,11 @@
   async function receive(next: MatchSnapshot, mapName: string, neighbors: number[][]) {
     const generation = connectionGeneration;
     if (snapshot && next.revision < snapshot.revision) return;
+    if (snapshot && next.play !== snapshot.play) {
+      // Another match on a new board: nothing of the last one animates into it.
+      resetAnimations();
+      if (account && !display) rememberMatch(matchId, account.id);
+    }
     snapshot = next;
     message = "";
     connectionIssue = false;
@@ -237,9 +252,24 @@
       return;
     if (canPlay && player) client?.move(player.sequence + 1, { kind: "select", cell });
   }
+  export function start() {
+    client?.start();
+  }
+  export function again() {
+    client?.again();
+  }
+  $effect(() => {
+    if (snapshot)
+      onprogress?.({
+        started: snapshot.started,
+        finished: snapshot.finished,
+        players: snapshot.players.length,
+        ended,
+      });
+  });
   async function join() {
-    if (!account && !spectator) return;
-    if (!spectator) {
+    if (!account && !display) return;
+    if (!display) {
       sessionStorage.setItem("avoidant:competitiveMatch", matchId);
       if (account) rememberMatch(matchId, account.id);
     }
@@ -266,15 +296,18 @@
         invitationUrl = url;
       },
       spectator?.capability,
+      host?.request,
     );
+    ended = false;
+    client.onended = () => (ended = true);
     const url = new SvelteURL(window.location.href);
     url.search = "";
     url.hash = "";
     url.searchParams.set("match", matchId);
     invitationUrl = url.toString();
-    if (!spectator) history.replaceState(null, "", url);
+    if (!display) history.replaceState(null, "", url);
     await client.connect();
-    if (config.tvPair && !spectator) await showOnTV(config.tvPair);
+    if (config.tvPair && !display) await showOnTV(config.tvPair);
   }
   /** A phone that scanned a TV's code and then joined a game sends that game to the TV. */
   async function showOnTV(pair: { id: string; claim: string }) {
@@ -294,7 +327,7 @@
     }
   }
   $effect(() => {
-    if (snapshot?.finished && !spectator) forgetMatch();
+    if (snapshot?.finished && !display) forgetMatch();
   });
   async function create() {
     try {
@@ -349,7 +382,7 @@
     <div class="panel-shell panel-header w-full max-w-full">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="panel-title text-lg font-semibold tracking-wide">Avoidant</h1>
-        {#if spectator && snapshot}
+        {#if display && snapshot}
           <div class="flex flex-wrap gap-4" aria-label="Player scores">
             {#each snapshot.players as p, i (p.id)}<span style:color={PLAYER_COLORS[i]}
                 >{displayName(i)} · {p.score}</span
@@ -368,7 +401,7 @@
                       .toLocaleString(getLocale()),
                   })}</strong
                 >
-              {:else if !spectator}
+              {:else if !display}
                 {m.label_score()}:
                 <strong>{(player?.score ?? 0).toLocaleString(getLocale())}</strong>
               {/if}
@@ -443,6 +476,9 @@
               >{m.action_pass()}</button
             >
           {/if}
+          {#if snapshot?.finished && !display && !ended}
+            <button class="btn btn-primary" onclick={again}>{m.action_play_again()}</button>
+          {/if}
           <button class="btn btn-error" onclick={leave}>{m.action_exit()}</button>
         </div>
       </div>
@@ -454,7 +490,7 @@
       {#if message}
         <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <p role="status" class="text-amber-300">{message}</p>
-          {#if connectionIssue && !spectator}
+          {#if connectionIssue && !display}
             <button class="btn btn-secondary" onclick={() => config.account.login()}
               >{m.action_login_again()}</button
             >
@@ -466,7 +502,7 @@
       {/if}
     </div>
   </div>
-  {#if !snapshot?.started && !spectator}
+  {#if !snapshot?.started && !display}
     <div class="panel-wrapper panel-wrapper-card fixed inset-x-0 z-10 flex justify-center px-3">
       <div class="panel-shell panel-card w-full max-w-md space-y-4 py-6 text-slate-700">
         {#if !account}
@@ -556,7 +592,7 @@
           owners={snapshot?.cells.map((c) => c.owner) ?? []}
           showZeroCounts={snapshot?.options.floodLimit !== null}
         />
-        <MapControls {flat} radius={geometry.boundsRadius} keyboard={!!spectator} pan={cameraPan} />
+        <MapControls {flat} radius={geometry.boundsRadius} keyboard={display} pan={cameraPan} />
       </Canvas>
     </div>
   {/if}

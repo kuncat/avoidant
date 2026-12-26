@@ -28,6 +28,10 @@ export interface Snapshot {
   finishedAt: number | null;
   turnDeadline: number;
   turn: number | null;
+  /** A screen without a seat may start the match. */
+  hosted: boolean;
+  /** Matches this room has returned to its lobby from. */
+  play: number;
   options: {
     mode: "collaborative" | "territory";
     bordering: boolean;

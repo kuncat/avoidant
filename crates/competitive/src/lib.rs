@@ -73,6 +73,12 @@ pub struct Match {
     finished_at: Option<u64>,
     #[serde(default)]
     accounted_at: Option<u64>,
+    /// A screen that starts the match and holds no seat.
+    #[serde(default)]
+    host: Option<String>,
+    /// Matches this room has returned to its lobby from.
+    #[serde(default)]
+    play: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -101,6 +107,8 @@ pub struct Snapshot {
     pub deadline: u64,
     pub started_at: Option<u64>,
     pub finished_at: Option<u64>,
+    pub hosted: bool,
+    pub play: u32,
 }
 
 #[derive(Deserialize)]
@@ -117,6 +125,7 @@ impl Match {
         seed: [u8; 32],
         mut options: Options,
         creator: String,
+        host_only: bool,
     ) -> Result<Self, String> {
         let n = neighbors.len();
         if !(16..=4096).contains(&n)
@@ -150,12 +159,7 @@ impl Match {
             options.turn_based = false;
             options.bordering = false;
         }
-        let mut indices: Vec<usize> = (0..n).collect();
-        indices.shuffle(&mut ChaCha20Rng::from_seed(seed));
-        let mut voids = vec![false; n];
-        for &i in indices.iter().take((fraction * n as f64).floor() as usize) {
-            voids[i] = true;
-        }
+        let voids = scatter(n, (fraction * n as f64).floor() as usize, seed);
         let mut game = Self {
             version: VERSION,
             options,
@@ -174,9 +178,51 @@ impl Match {
             started_at: None,
             finished_at: None,
             accounted_at: None,
+            host: None,
+            play: 0,
         };
-        game.join(creator)?;
+        if host_only {
+            game.host = Some(creator);
+        } else {
+            game.join(creator)?;
+        }
         Ok(game)
+    }
+
+    /// Returns a finished match to its lobby on a new board. Players absent from `present`
+    /// leave; the one who asks stays.
+    pub fn again(&mut self, actor: &str, seed: [u8; 32], present: &[String]) -> Result<(), String> {
+        if !self.finished
+            || !(self.host.as_deref() == Some(actor) || self.players.iter().any(|p| p.id == actor))
+        {
+            return Err("Cannot play again".into());
+        }
+        self.players
+            .retain(|p| p.id == actor || present.contains(&p.id));
+        for player in &mut self.players {
+            player.score = 0;
+            player.claims = 0;
+            player.voids = 0;
+            player.sequence = 0;
+            player.cumulative_ms = 0;
+            player.last_action = None;
+        }
+        let n = self.voids.len();
+        self.voids = scatter(n, self.voids.iter().filter(|&&v| v).count(), seed);
+        self.revealed = vec![false; n];
+        self.owners = vec![None; n];
+        self.started = false;
+        self.finished = false;
+        self.turn = 0;
+        self.turn_deadline = 0;
+        self.deadline = 0;
+        self.passes = 0;
+        self.started_at = None;
+        self.finished_at = None;
+        self.accounted_at = None;
+        self.play += 1;
+        self.revision += 1;
+        Ok(())
     }
 
     pub fn join(&mut self, id: String) -> Result<(), String> {
@@ -228,7 +274,9 @@ impl Match {
     }
 
     pub fn start(&mut self, actor: &str, now: u64) -> Result<(), String> {
-        if self.players[0].id != actor || self.started || self.players.len() < 2 {
+        let may = self.host.as_deref() == Some(actor)
+            || self.players.first().is_some_and(|p| p.id == actor);
+        if !may || self.started || self.players.len() < 2 {
             return Err("Cannot start match".into());
         }
         self.started = true;
@@ -490,8 +538,20 @@ impl Match {
             deadline: self.deadline,
             started_at: self.started_at,
             finished_at: self.finished_at,
+            hosted: self.host.is_some(),
+            play: self.play,
         }
     }
+}
+
+fn scatter(cells: usize, count: usize, seed: [u8; 32]) -> Vec<bool> {
+    let mut indices: Vec<usize> = (0..cells).collect();
+    indices.shuffle(&mut ChaCha20Rng::from_seed(seed));
+    let mut voids = vec![false; cells];
+    for &i in indices.iter().take(count) {
+        voids[i] = true;
+    }
+    voids
 }
 
 #[derive(Deserialize)]
@@ -503,6 +563,14 @@ enum Command {
         seed: String,
         options: Options,
         actor: String,
+        #[serde(default, rename = "hostOnly")]
+        host_only: bool,
+    },
+    Again {
+        actor: String,
+        seed: String,
+        present: Vec<String>,
+        now: u64,
     },
     Join {
         actor: String,
@@ -552,7 +620,15 @@ fn run(state: &str, command: &str) -> Result<String, String> {
             seed,
             options,
             actor,
-        } => Match::new(neighbors, fraction, parse_seed(&seed)?, options, actor)?,
+            host_only,
+        } => Match::new(
+            neighbors,
+            fraction,
+            parse_seed(&seed)?,
+            options,
+            actor,
+            host_only,
+        )?,
         c => {
             let mut g: Match = serde_json::from_str(state).map_err(|_| "Invalid saved match")?;
             if g.version != VERSION {
@@ -576,6 +652,15 @@ fn run(state: &str, command: &str) -> Result<String, String> {
                 Command::Tick { now } => {
                     g.tick(now);
                     Ok(())
+                }
+                Command::Again {
+                    actor,
+                    seed,
+                    present,
+                    now,
+                } => {
+                    g.tick(now);
+                    g.again(&actor, parse_seed(&seed)?, &present)
                 }
                 _ => unreachable!(),
             };
@@ -681,6 +766,113 @@ mod tests {
         assert!(g.finished);
     }
 
+    #[test]
+    fn a_host_without_a_seat_starts_the_match_and_never_plays() {
+        let graph: Vec<Vec<usize>> = (0..32).map(|i| vec![(i + 31) % 32, (i + 1) % 32]).collect();
+        let created = run(
+            "",
+            &serde_json::json!({"kind":"create", "neighbors":graph, "fraction":0.1,
+                "seed":"2a".repeat(32), "actor":"tv", "hostOnly":true,
+                "options":{"mode":"territory", "bordering":false, "floodLimit":0, "turnBased":false}})
+            .to_string(),
+        )
+        .unwrap();
+        let created: serde_json::Value = serde_json::from_str(&created).unwrap();
+        assert_eq!(created["snapshot"]["hosted"], true);
+        assert_eq!(created["snapshot"]["players"].as_array().unwrap().len(), 0);
+        let mut g: Match = serde_json::from_str(created["state"].as_str().unwrap()).unwrap();
+        assert!(g.start("tv", 1000).is_err());
+        g.join("a".into()).unwrap();
+        assert!(g.start("tv", 1000).is_err());
+        g.join("b".into()).unwrap();
+        assert!(g.start("b", 1000).is_err());
+        let mut by_first_player = g.clone();
+        by_first_player.start("a", 1000).unwrap();
+        g.start("tv", 1000).unwrap();
+        assert!(g.started);
+        assert_eq!(g.players.len(), 2);
+        assert_eq!(
+            g.act("tv", 1, Action::Select { cell: 0 }, 2000),
+            Err("Not a player".into())
+        );
+        // A seated creator's match has no separate host.
+        assert!(!game(Some(0), false).snapshot().hosted);
+    }
+
+    #[test]
+    fn play_again_returns_the_same_players_to_a_fresh_lobby() {
+        let mut g = game(Some(0), false);
+        g.join_named("a".into(), None).unwrap();
+        g.players[0].name = "Asha".into();
+        let cell = g.voids.iter().position(|&v| !v).unwrap();
+        g.act("b", 1, Action::Select { cell }, 2000).unwrap();
+        let voids = g.voids.iter().filter(|&&v| v).count();
+        assert!(g.again("b", [7; 32], &["a".into()]).is_err());
+        g.tick(g.deadline);
+        assert!(g.finished);
+        assert!(
+            g.again("stranger", [7; 32], &["a".into(), "b".into()])
+                .is_err()
+        );
+        let revision = g.revision;
+        g.again("b", [7; 32], &["a".into()]).unwrap();
+        let s = g.snapshot();
+        assert_eq!(s.play, 1);
+        assert!(!s.started && !s.finished && s.revision > revision);
+        assert_eq!(s.started_at, None);
+        assert_eq!(s.finished_at, None);
+        assert_eq!(
+            s.players
+                .iter()
+                .map(|p| (p.id.as_str(), p.name.as_str()))
+                .collect::<Vec<_>>(),
+            [("a", "Asha"), ("b", "")]
+        );
+        assert!(s.players.iter().all(|p| p.score == 0
+            && p.claims == 0
+            && p.voids == 0
+            && p.sequence == 0
+            && p.cumulative_ms == 0
+            && p.last_action.is_none()));
+        assert!(s.cells.iter().all(|c| !c.revealed && c.owner.is_none()));
+        assert_eq!(g.voids.iter().filter(|&&v| v).count(), voids);
+        // The next match plays like a first one.
+        g.start("a", 5_000_000).unwrap();
+        let cell = g.voids.iter().position(|&v| !v).unwrap();
+        g.act("a", 1, Action::Select { cell }, 5_001_000).unwrap();
+        assert_eq!(g.players[0].score, 1);
+        assert_eq!(g.deadline, 5_000_000 + 20 * 60_000);
+    }
+
+    #[test]
+    fn play_again_drops_players_who_left_and_a_host_may_ask() {
+        let mut g = game(Some(0), false);
+        g.started = false;
+        g.join("c".into()).unwrap();
+        g.host = Some("tv".into());
+        g.start("tv", 1000).unwrap();
+        g.tick(g.deadline);
+        let again = serde_json::json!({"kind":"again", "actor":"tv", "seed":"07".repeat(32),
+            "present":["b", "c"], "now":9_000_000})
+        .to_string();
+        let result: serde_json::Value =
+            serde_json::from_str(&run(&serde_json::to_string(&g).unwrap(), &again).unwrap())
+                .unwrap();
+        assert!(result["error"].is_null());
+        assert_eq!(result["snapshot"]["hosted"], true);
+        let ids: Vec<&str> = result["snapshot"]["players"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, ["b", "c"]);
+        // The player who asks stays even when their socket is not counted as present.
+        g.again("a", [7; 32], &[]).unwrap();
+        assert_eq!(g.players.len(), 1);
+        assert_eq!(g.players[0].id, "a");
+    }
+
     fn game(limit: Option<usize>, turns: bool) -> Match {
         let n = 32;
         let graph = (0..n).map(|i| vec![(i + n - 1) % n, (i + 1) % n]).collect();
@@ -697,6 +889,7 @@ mod tests {
                 turn_based: turns,
             },
             "a".into(),
+            false,
         )
         .unwrap();
         g.join("b".into()).unwrap();
@@ -806,6 +999,7 @@ mod tests {
                 turn_based: true,
             },
             "a".into(),
+            false,
         )
         .unwrap();
         g.join("b".into()).unwrap();

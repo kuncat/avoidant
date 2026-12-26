@@ -147,6 +147,7 @@
   "action_copy_invitation": "আমন্ত্রণ লিঙ্ক কপি করুন",
   "text_waiting_lobby": "খেলা শুরুর অপেক্ষায়। আমন্ত্রণ লিঙ্কটি পাঠান; সবাই যোগ দিলে যিনি খেলা তৈরি করেছেন তিনি শুরু করবেন।",
   "action_start_match": "খেলা শুরু করুন",
+  "action_play_again": "আবার খেলুন",
   "status_session_complete": "খেলা শেষ",
   "status_match_complete": "খেলা শেষ",
   "status_draw": "ড্র",

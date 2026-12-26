@@ -156,6 +156,7 @@
   "action_copy_invitation": "Copy invitation link",
   "text_waiting_lobby": "Waiting in lobby. Share the invitation link; the host starts once everyone has joined.",
   "action_start_match": "Start match",
+  "action_play_again": "Play again",
   "status_session_complete": "Session complete",
   "status_match_complete": "Match complete",
   "status_draw": "Draw",
