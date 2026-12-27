@@ -761,6 +761,10 @@ test("a signed-in TV hosts without a seat, from a packaged app or a browser", as
       const a = await connect(mf, id, "a", "Asha");
       assert.equal((await post(mf, `/matches/${id}/connect`, { host: true }, "b")).status, 403);
       screen.ws.send(JSON.stringify({ kind: "start" }));
+      // The refusal must land before Bela joins: with two players the same start would succeed.
+      for (let waited = 0; !screen.errors.length && waited < 5000; waited += 10)
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      assert.deepEqual(screen.errors, ["Cannot start match"]);
       const b = await connect(mf, id, "b", "Bela");
       const lobby = (await b.next((m) => m.type === "snapshot")).snapshot;
       assert.equal(lobby.hosted, true);
