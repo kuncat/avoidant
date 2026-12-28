@@ -1,15 +1,7 @@
-<script module lang="ts">
-  /** Whatever reads commentary aloud. */
-  export interface Voice {
-    speak(text: string, locale: string): void;
-    cancel(): void;
-  }
-</script>
-
 <script lang="ts">
   import { m } from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
-  import type { MatchSnapshot } from "$lib/multiplayer/types";
+  import type { MatchSnapshot, Voice } from "$lib/multiplayer/types";
   import { Booth, call, type Call } from "$lib/stage/commentary";
   import { Director, type Arena } from "$lib/stage/director";
   import { plays } from "$lib/stage/plays";
@@ -24,6 +16,7 @@
     flat,
     snapshot,
     name,
+    spoken,
     voice,
     pixels,
     antialias,
@@ -32,7 +25,10 @@
     geometry: MapData;
     flat: boolean;
     snapshot: MatchSnapshot;
+    /** A player's name as the caption and the scores show it. */
     name: (player: number) => string;
+    /** The same player as the voice says it: short enough to say in passing. */
+    spoken: (player: number) => string;
     /** Absent: captions only. */
     voice?: Voice;
     /** The most pixels the picture is rendered at; it is scaled up to the screen from there. */
@@ -100,7 +96,11 @@
       booth.say(
         found.map((play) => {
           const line = call(play, name, map.cells.length);
-          return { text: words(line.call), priority: line.priority };
+          return {
+            text: words(line.call),
+            speech: words(call(play, spoken, map.cells.length).call),
+            priority: line.priority,
+          };
         }),
         now,
       );
@@ -112,7 +112,7 @@
     caption = line?.text ?? "";
     if (line?.began && voice) {
       voice.cancel();
-      voice.speak(line.text, getLocale());
+      voice.speak(line.speech, getLocale());
     }
   }
   onMount(() => {

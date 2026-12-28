@@ -1,0 +1,198 @@
+@font-face {
+  font-family: "Open Sans";
+  src: url("../assets/OpenSans-VariableFont_wdth,wght.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The Open Sans build here ships no arrow glyphs, so devices drew ← ↑ → ↓ from whatever fallback
+   font they had, at whatever height it put them. These four come from Noto Sans Symbols
+   (OFL; licence beside the file), under the same family name so every arrow renders alike. */
+@font-face {
+  font-family: "Open Sans";
+  src: url("../assets/fonts/noto-sans-symbols-arrows.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+  unicode-range: U+2190-2193;
+}
+
+:root {
+  --avoidant-font-sans:
+    "Open Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* The page behind the game, for an embedder whose page is not all Avoidant's. */
+.avoidant-backdrop {
+  font-family: var(--avoidant-font-sans);
+  background: linear-gradient(to top, #0a0a0a, #0f172a);
+}
+
+/*
+ * Component styles for AvoidantGame.
+ *
+ * Consumers must have Tailwind CSS v4 set up (e.g. via @tailwindcss/vite or @tailwindcss/postcss).
+ */
+@reference "tailwindcss";
+
+h1 {
+  @apply m-0;
+}
+
+.join-error {
+  @apply rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700;
+}
+
+/* Keep the original Avoidant palette while using DaisyUI components. */
+.panel-wrapper {
+  --color-error: var(--color-rose-500);
+  --color-error-content: color-mix(in oklab, white 90%, transparent);
+  --color-primary: var(--color-sky-600);
+  --color-primary-content: color-mix(in oklab, white 90%, transparent);
+  --color-secondary: var(--color-slate-200);
+  --color-secondary-content: color-mix(in oklab, var(--color-slate-700) 90%, transparent);
+  @apply transition-all duration-500 ease-out;
+}
+
+.panel-wrapper-card {
+  @apply top-1/2 -translate-y-1/2;
+}
+
+.panel-wrapper-header {
+  @apply top-0 translate-y-0;
+}
+
+.panel-shell {
+  @apply border border-slate-300/50 shadow-lg backdrop-blur transition-all duration-500 ease-out;
+}
+
+.panel-card {
+  @apply overflow-y-auto overscroll-y-contain rounded bg-slate-300 px-6 text-center shadow-xl;
+  max-height: calc(100dvh - 2rem);
+}
+
+.panel-card .panel-title {
+  @apply text-black;
+}
+
+.panel-header {
+  @apply rounded-none border-x-0 border-t-0 bg-slate-900/75 p-2 text-left;
+}
+
+.panel-header button {
+  @apply h-6 px-2 py-0;
+}
+
+.panel-title {
+  @apply tracking-tighter transition-all duration-500 ease-out;
+}
+
+.score-summary {
+  @apply inline-flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded px-1 py-0.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400;
+}
+
+.score-breakdown {
+  @apply absolute top-full left-0 z-30 mt-1 w-max min-w-0 rounded border border-slate-600 bg-slate-900/95 px-3 py-2 text-xs text-slate-100 shadow-lg;
+}
+
+.score-breakdown p {
+  @apply m-0;
+}
+
+.score-breakdown p + p {
+  @apply mt-1;
+}
+
+.score-breakdown strong {
+  @apply text-white;
+}
+
+.field-label {
+  @apply mb-2 block text-left text-xs font-bold tracking-wide text-slate-500 uppercase;
+}
+
+.game-canvas-container > div:has(canvas) {
+  @apply h-full w-full;
+}
+
+.advanced-settings {
+  @apply rounded border border-slate-300 bg-slate-100;
+}
+
+.advanced-settings-summary {
+  @apply flex cursor-pointer list-none items-center justify-between px-3 py-2 text-sm font-medium text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400;
+}
+
+.advanced-settings-summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-settings-summary::after {
+  content: "+";
+  @apply text-base leading-none text-slate-500;
+}
+
+.advanced-settings.advanced-settings-open .advanced-settings-summary::after {
+  content: "-";
+}
+
+.advanced-settings-content {
+  @apply border-t border-slate-300 px-3 pt-3 pb-1;
+}
+
+.field-help {
+  @apply mb-3 text-left text-xs text-slate-500;
+}
+
+.field-textarea {
+  @apply min-h-24 font-mono text-xs leading-5;
+}
+
+.checkbox-field {
+  @apply flex items-center gap-2;
+}
+
+.icon-btn {
+  @apply inline-flex h-6 w-6 items-center justify-center rounded text-lg leading-none text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400;
+}
+
+.preset-icon {
+  @apply block h-8 w-8;
+}
+
+.preset-icon svg {
+  @apply h-full w-full;
+}
+
+.preset-label {
+  @apply text-xs font-semibold tracking-wide uppercase;
+}
+
+.preset-count {
+  @apply text-[10px] leading-none opacity-75;
+}
+
+.spinner {
+  @apply mr-2 inline-block h-3 w-3 animate-spin rounded-full border-2 border-white/40 border-t-white;
+}
+
+.locale-select {
+  @apply rounded border border-slate-300 bg-slate-100 px-2 py-1 text-xs text-slate-700 focus:border-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400;
+}
+
+/* A screen worked with a remote: what the remote is on must read from across a room. */
+.remote {
+  --remote-ring: var(--color-slate-900);
+}
+.remote .panel-header {
+  --remote-ring: var(--color-amber-400);
+}
+.remote :is(button, input, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--remote-ring);
+  outline-offset: 2px;
+}
+.remote .btn:focus-visible {
+  scale: 1.06;
+}

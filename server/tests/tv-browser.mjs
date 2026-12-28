@@ -105,7 +105,7 @@ try {
   const b = await phone("Guest");
   await b.goto(`${h.url}avoidant/?match=${matchId}`);
   await a.getByRole("button", { name: "Start match", exact: true }).click();
-  await tv.getByRole("button", { name: "Hide QR", exact: true }).waitFor();
+  await tv.getByRole("button", { name: "Join code", exact: true }).waitFor();
   await tv.locator("canvas").waitFor().catch(async e => { console.error(await tv.locator("body").innerText()); await tv.screenshot({path: "/tmp/packaged-tv-failure.png"}); throw e; });
   await tv.waitForTimeout(1500);
   await tv.screenshot({ path: "/tmp/avoidant-tv-before.png" });
@@ -116,17 +116,17 @@ try {
   assert.notDeepEqual(before, after, "The TV's camera must move by itself");
   assert.equal(await tv.getByRole("button", { name: /Map|Orbit|Pan/ }).count(), 0);
   assert.equal(
-    await tv.evaluate(() => !!document.activeElement?.closest(".tv-toolbar")),
+    await tv.evaluate(() => !!document.activeElement?.closest("[data-tv-controls]")),
     true,
     "The remote must be on the TV's controls",
   );
   await tv.keyboard.press("ArrowRight");
-  assert.equal(await tv.evaluate(() => !!document.activeElement?.closest(".tv-toolbar")), true);
-  await tv.getByRole("button", { name: "Hide QR", exact: true }).click();
+  assert.equal(await tv.evaluate(() => !!document.activeElement?.closest("[data-tv-controls]")), true);
+  await tv.getByRole("button", { name: "Join code", exact: true }).click();
   assert.equal(await tv.getByAltText("Join Avoidant on your phone").count(), 0);
   await tv.keyboard.press("q");
   await tv.getByAltText("Join Avoidant on your phone").waitFor();
-  await tv.getByRole("button", { name: "Hide QR", exact: true }).waitFor();
+  await tv.getByRole("button", { name: "Join code", exact: true }).waitFor();
   await tv.screenshot({ path: "/tmp/avoidant-tv-after.png" });
   await tv.reload();
   if (packaged) await tv.getByRole("button", { name: "Avoidant", exact: true }).click();

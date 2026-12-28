@@ -91,8 +91,10 @@ try {
         .map((el) => el.getAttribute("aria-label") || el.textContent.trim() || el.id),
     );
   const everyControlReachable = async (page, where) => {
-    const reached = await reach(page);
-    for (const control of await controls(page))
+    // A turn's countdown changes a control's words between two readings.
+    const steady = (names) => names.map((name) => name.replace(/\d+s left/, "s left"));
+    const reached = steady(await reach(page));
+    for (const control of steady(await controls(page)))
       assert.ok(reached.includes(control), `${where}: the remote reaches "${control}": ${reached}`);
     return reached;
   };
@@ -105,17 +107,26 @@ try {
       }
     assert.equal(await focused(page), name);
   };
-  /** How a card and its main button look. */
-  const look = (page) =>
-    page.evaluate(() => {
+  /** How a card and its main button look, with the remote off the button. */
+  const look = async (page) => {
+    await page.evaluate(() => {
+      window.__on = document.activeElement;
+      window.__on?.blur();
+    });
+    await page.waitForTimeout(500);
+    return page.evaluate(() => {
+      const main = [...document.querySelectorAll(".panel-card .btn-primary")].at(-1);
       const card = getComputedStyle(document.querySelector(".panel-card"));
-      const button = getComputedStyle(document.querySelector(".panel-card .btn-primary"));
+      const button = getComputedStyle(main);
+      window.__on?.focus();
       return {
         card: [card.backgroundColor, card.borderRadius, card.fontFamily, card.textAlign],
         button: [button.backgroundColor, button.color, button.borderRadius, button.fontWeight],
-        page: getComputedStyle(document.body).backgroundImage,
+        page: getComputedStyle(document.querySelector(".avoidant-backdrop") ?? document.body)
+          .backgroundImage,
       };
     });
+  };
   /** A device voice that records what it is asked to say, for `language` only. */
   const voiced = (page, language) =>
     page.addInitScript((language) => {
@@ -216,9 +227,10 @@ try {
     "Increase Flood limit",
     "Increase Flood limit",
   ]) {
-    await tv.getByRole("button", { name: control, exact: true }).or(
-      tv.getByRole("switch", { name: control, exact: true }),
-    ).focus();
+    await tv
+      .getByRole("button", { name: control, exact: true })
+      .or(tv.getByRole("switch", { name: control, exact: true }))
+      .focus();
     await tv.keyboard.press("Enter");
   }
   await shot(tv, "avoidant-tv-signed-in");
@@ -263,14 +275,15 @@ try {
   // The account signed in on the TV also plays, from its phone.
   await a.goto(`${h.url}avoidant/?match=${matchId}`);
   await a.getByText("Waiting in lobby", { exact: false }).waitFor();
-  // The TV's lobby looks like the web's lobby.
-  assert.deepEqual(await look(tv), await look(a));
   await b.goto(`${h.url}avoidant/?match=${matchId}`);
   await b.getByText("Waiting in lobby", { exact: false }).waitFor();
   await tv.waitForFunction(() => document.activeElement?.textContent?.trim() === "Start match");
   for (const name of ["anita82593", "ben_1990"])
     await tv.locator(".panel-card").getByText(name, { exact: true }).waitFor();
   await everyControlReachable(tv, "lobby, ready");
+  // The TV's lobby looks like the web's lobby.
+  assert.deepEqual(await look(tv), await look(a));
+  await go(tv, "Start match");
   await tv.waitForTimeout(800);
   await shot(tv, "avoidant-tv-lobby");
   const pass = (page) => page.getByRole("button", { name: "Pass", exact: true });
@@ -308,6 +321,7 @@ try {
     if (round === 2) break;
     await shot(tv, "avoidant-tv-finished");
     // The TV asks; the phones are back in the lobby of the same game.
+    await go(tv, "Play again");
     await tv.keyboard.press("Enter");
     for (const page of [a, b]) await page.getByText("Waiting in lobby", { exact: false }).waitFor();
     await tv.waitForFunction(() => document.activeElement?.textContent?.trim() === "Start match");
@@ -326,7 +340,10 @@ try {
   await tv.getByLabel("Player scores").getByText("anita82593", { exact: false }).waitFor();
   // Voice off: the choice is kept, and the control shows it.
   await go(tv, "Voice");
-  assert.equal(await tv.getByRole("button", { name: "Voice" }).getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await tv.getByRole("button", { name: "Voice" }).getAttribute("aria-pressed"),
+    "true",
+  );
   await tv.keyboard.press("Enter");
   assert.equal(
     await tv.getByRole("button", { name: "Voice" }).getAttribute("aria-pressed"),

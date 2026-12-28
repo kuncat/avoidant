@@ -67,6 +67,8 @@ export const STALE = 4000;
 
 interface Line {
   text: string;
+  /** What is read aloud, where it differs from the caption. */
+  speech?: string;
   priority: number;
 }
 /** One line at a time: the caption on screen, which is also the line being spoken. */
@@ -82,7 +84,7 @@ export class Booth {
     this.showing = undefined;
   }
   /** The line for `now`. `began` is true the one time a line is first returned. */
-  line(now: number): { text: string; began: boolean } | undefined {
+  line(now: number): { text: string; speech: string; began: boolean } | undefined {
     this.waiting = this.waiting.filter((line) => now - line.since < STALE);
     // The most important waiting line goes first; among equals, the oldest.
     const next = this.waiting.reduce<(Line & { since: number }) | undefined>(
@@ -96,8 +98,14 @@ export class Booth {
         ...next,
         until: now + Math.max(MIN_READ, next.text.length * READ_PER_CHARACTER),
       };
-      return { text: next.text, began: true };
+      return { text: next.text, speech: next.speech ?? next.text, began: true };
     }
-    return this.showing && { text: this.showing.text, began: false };
+    return (
+      this.showing && {
+        text: this.showing.text,
+        speech: this.showing.speech ?? this.showing.text,
+        began: false,
+      }
+    );
   }
 }

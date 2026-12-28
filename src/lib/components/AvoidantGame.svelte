@@ -6,6 +6,9 @@
   import GameHistory from "./GameHistory.svelte";
   let historyOpen = $state(false);
   import MultiplayerGame from "./MultiplayerGame.svelte";
+  import ModeIcon from "./ModeIcon.svelte";
+  import SizeIcon from "./SizeIcon.svelte";
+  import { SHAPES, SIZE_CELLS, matchSetup } from "$lib/multiplayer/host-setup";
   import { parseInvitation } from "../multiplayer/invitations";
   import type { CompetitiveConfig, MultiplayerSetup } from "$lib/multiplayer/types";
   import { devicePixelRatio } from "svelte/reactivity/window";
@@ -35,22 +38,13 @@
   });
 
   const SETTINGS_STORAGE_KEY = "avoidant:gameSettings:v1";
-  const SIZE_PRESETS = { small: 80, medium: 160, large: 320 } as const;
+  const SIZE_PRESETS = SIZE_CELLS;
 
   // Default mapshape parameters used when a preset is picked or no custom value has been entered yet.
   const DEFAULT_RADIUS = 50;
 
   type ShapeKind = MapShape["kind"];
-  const SHAPE_KINDS: ShapeKind[] = [
-    "flat",
-    "icosahedron",
-    "spheroid",
-    "geodesicIcosphere",
-    "tetrahedron",
-    "cube",
-    "octahedron",
-    "dodecahedron",
-  ];
+  const SHAPE_KINDS: readonly ShapeKind[] = SHAPES;
 
   const CAMERA_AZIMUTH_RAD = Math.PI / 4;
   const CAMERA_ELEVATION_RAD = Math.atan(0.5);
@@ -403,57 +397,37 @@
     }
   });
 
-  function mosaicCells(divisions: number): string[] {
-    const point = (x: number, y: number) => [
-      (x * 40) / divisions + (x > 0 && x < divisions ? Math.sin(x * 3 + y * 7) * 2 : 0),
-      (y * 40) / divisions + (y > 0 && y < divisions ? Math.cos(x * 5 + y * 3) * 2 : 0),
-    ];
-    const polygons: string[] = [];
-    for (let y = 0; y < divisions; y++)
-      for (let x = 0; x < divisions; x++) {
-        const [a, b, c, d] = [point(x, y), point(x + 1, y), point(x + 1, y + 1), point(x, y + 1)];
-        for (const polygon of (x + y) % 3 === 0
-          ? [
-              [a, b, c],
-              [a, c, d],
-            ]
-          : [[a, b, c, d]])
-          polygons.push(polygon.map((p) => p.join(",")).join(" "));
-      }
-    return polygons;
-  }
-
   type PresetIcon = {
     value: SizePreset;
-    cells: string[] | null;
+    divisions: number | null;
     readonly label: string;
   };
 
   const presetIcons: PresetIcon[] = [
     {
       value: "small",
-      cells: mosaicCells(2),
+      divisions: 2,
       get label() {
         return m.preset_small();
       },
     },
     {
       value: "medium",
-      cells: mosaicCells(3),
+      divisions: 3,
       get label() {
         return m.preset_medium();
       },
     },
     {
       value: "large",
-      cells: mosaicCells(5),
+      divisions: 5,
       get label() {
         return m.preset_large();
       },
     },
     {
       value: "custom",
-      cells: null,
+      divisions: null,
       get label() {
         return m.preset_custom();
       },
@@ -464,16 +438,18 @@
     if (status) return;
     if (playMode !== "solo") {
       if (!competitive || !account || sizePreset === "custom") return;
-      multiplayerSetup = {
-        public: publicGame,
+      multiplayerSetup = matchSetup({
         mode: playMode,
-        map: shapeKindInput === "icosahedron" ? sizePreset : `${shapeKindInput}-${sizePreset}`,
-        bordering: playMode === "territory" && bordering,
-        turnBased: playMode === "territory" && turnBased,
-        floodLimit: infiniteFlood ? null : floodLimit,
+        shape: shapeKindInput,
+        size: sizePreset,
         matchMinutes: matchDuration * (matchUnit === "hours" ? 60 : 1),
-        turnSeconds: turnTimer ? turnDuration * (turnUnit === "minutes" ? 60 : 1) : null,
-      };
+        bordering,
+        turnBased,
+        turnTimer,
+        turnSeconds: turnDuration * (turnUnit === "minutes" ? 60 : 1),
+        floodLimit: infiniteFlood ? null : floodLimit,
+        public: publicGame,
+      });
       invitation = undefined;
       competitiveOpen = true;
       setupMode = undefined;
@@ -706,29 +682,7 @@
                     disabled={mode.id !== "solo" && (!account || !competitive || !canHost)}
                     onclick={() => selectMode(mode.id)}
                   >
-                    <span class="preset-icon"
-                      ><svg
-                        viewBox="0 0 40 40"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        aria-hidden="true"
-                      >
-                        {#if mode.id === "solo"}<circle cx="20" cy="10" r="5" /><path
-                            d="M9 34v-8a11 11 0 0 1 22 0v8M15 25l5 5 5-5"
-                          />
-                        {:else if mode.id === "collaborative"}<circle
-                            cx="12"
-                            cy="10"
-                            r="4"
-                          /><circle cx="28" cy="10" r="4" /><path
-                            d="M5 26v-5a7 7 0 0 1 14 0v5M21 26v-5a7 7 0 0 1 14 0v5M12 29h16M20 24v10"
-                          />
-                        {:else}<path
-                            d="M4 5h15v13H4zM21 5h15v13H21zM4 20h15v15H4zM21 20h15v15H21zM7 14l9-6M24 31l9-7"
-                          />{/if}
-                      </svg></span
-                    >
+                    <span class="preset-icon"><ModeIcon mode={mode.id} /></span>
                     <span class="preset-label">{mode.label()}</span><span class="text-xs"
                       >{mode.description()}</span
                     >
@@ -1037,19 +991,8 @@
                       onclick={() => (sizePreset = preset.value)}
                     >
                       <span class="preset-icon">
-                        {#if preset.cells}
-                          <svg
-                            viewBox="0 0 40 40"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                          >
-                            {#each preset.cells as points, i (i)}
-                              <polygon {points} />
-                            {/each}
-                          </svg>
+                        {#if preset.divisions}
+                          <SizeIcon divisions={preset.divisions} />
                         {:else}
                           <svg
                             viewBox="0 0 40 40"

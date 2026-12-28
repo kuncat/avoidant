@@ -260,5 +260,12 @@
   "commentary_level": "স্কোর সমান, {score}।",
   "commentary_draw": "{score}-এ সমতায় শেষ।",
   "commentary_complete": "সেশন শেষ। {score} পয়েন্ট।",
-  "commentary_win": "{name} {score} পয়েন্টে জিতেছেন।"
+  "commentary_win": "{name} {score} পয়েন্টে জিতেছেন।",
+  "stepper_decrease": "{label} কমান",
+  "stepper_increase": "{label} বাড়ান",
+  "text_lobby_screen": "যোগ দিতে স্ক্যান করুন। সবাই এলে শুরু করুন।",
+  "action_voice": "কণ্ঠ",
+  "voice_missing": "{language} কণ্ঠ নেই",
+  "spoken_player": "খেলোয়াড় {number}",
+  "label_no_limit": "সীমা নেই"
 }

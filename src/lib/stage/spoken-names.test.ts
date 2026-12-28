@@ -24,7 +24,8 @@ describe("how the commentator says a player's name", () => {
   });
 
   it("tells players with the same word apart by the fewest closing digits that differ", () => {
-    expect(said("anita82593", "anita82511", "Ben")).toEqual(["anita 93", "anita 11", "Ben"]);
+    expect(said("anita82593", "anita82511", "Ben")).toEqual(["anita 3", "anita 1", "Ben"]);
+    expect(said("anita82593", "anita82513")).toEqual(["anita 93", "anita 13"]);
     expect(said("anita1", "anita2")).toEqual(["anita 1", "anita 2"]);
     // Case does not tell two names apart when spoken.
     expect(said("Anita7", "anita8")).toEqual(["Anita 7", "anita 8"]);

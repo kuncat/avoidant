@@ -43,7 +43,8 @@
       "svelte": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles/global.css"
+    "./styles.css": "./dist/styles/global.css",
+    "./parts.css": "./dist/styles/parts.css"
   },
   "files": [
     "dist",

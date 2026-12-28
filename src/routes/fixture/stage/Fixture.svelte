@@ -184,6 +184,7 @@
       flat={mapName.startsWith("flat")}
       {snapshot}
       name={(player) => snapshot?.players[player].name ?? ""}
+      spoken={(player) => snapshot?.players[player].name ?? ""}
       voice={{ speak: (text) => said.push(text), cancel() {} }}
       {pixels}
       {antialias}

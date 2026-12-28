@@ -65,8 +65,8 @@ describe("one line at a time", () => {
   it("starts a line once, holds it long enough to read, then clears", () => {
     const booth = new Booth();
     booth.say([{ text: "Ada passes.", priority: 0 }], 0);
-    expect(booth.line(0)).toEqual({ text: "Ada passes.", began: true });
-    expect(booth.line(MIN_READ - 1)).toEqual({ text: "Ada passes.", began: false });
+    expect(booth.line(0)).toMatchObject({ text: "Ada passes.", began: true });
+    expect(booth.line(MIN_READ - 1)).toMatchObject({ text: "Ada passes.", began: false });
     expect(booth.line(MIN_READ)).toBeUndefined();
   });
 
@@ -90,7 +90,7 @@ describe("one line at a time", () => {
       100,
     );
     expect(booth.line(200)?.text).toBe("first");
-    expect(booth.line(MIN_READ)).toEqual({ text: "major", began: true });
+    expect(booth.line(MIN_READ)).toMatchObject({ text: "major", began: true });
   });
 
   it("cuts in with something more important", () => {
@@ -98,7 +98,7 @@ describe("one line at a time", () => {
     booth.say([{ text: "Ada opens 3 cells.", priority: 1 }], 0);
     booth.line(0);
     booth.say([{ text: "Ben hits a void.", priority: 4 }], 300);
-    expect(booth.line(300)).toEqual({ text: "Ben hits a void.", began: true });
+    expect(booth.line(300)).toMatchObject({ text: "Ben hits a void.", began: true });
   });
 
   it("drops a line that waited until it was old news", () => {
@@ -108,5 +108,18 @@ describe("one line at a time", () => {
     booth.say([{ text: "late", priority: 1 }], 10);
     expect(booth.line(STALE + 10)?.text).not.toBe("late");
     expect(booth.line(100 * 70)).toBeUndefined();
+  });
+
+  it("reads a line's own speech where it has one, and the caption where it has none", () => {
+    const booth = new Booth();
+    booth.say([{ text: "anita82593 passes.", speech: "anita passes.", priority: 0 }], 0);
+    expect(booth.line(0)).toEqual({
+      text: "anita82593 passes.",
+      speech: "anita passes.",
+      began: true,
+    });
+    booth.clear();
+    booth.say([{ text: "We're under way.", priority: 2 }], 0);
+    expect(booth.line(0)?.speech).toBe("We're under way.");
   });
 });

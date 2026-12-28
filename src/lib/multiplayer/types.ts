@@ -12,6 +12,18 @@ export interface BoardState {
   elevationMax: number;
   queueExplorePulse(index: number, x: number, y: number, z: number): void;
 }
+/** Whatever reads commentary aloud. */
+export interface Voice {
+  speak(text: string, locale: string): void;
+  cancel(): void;
+}
+/** A device's own speech. */
+export interface DeviceVoice extends Voice {
+  /** The voice the device reads this language with; null when it has none. */
+  reads(locale: string): string | null;
+  /** Calls back when the device's voices change. Returns how to stop. */
+  watch(changed: () => void): () => void;
+}
 export interface SpectatorSession {
   id: string;
   capability: string;

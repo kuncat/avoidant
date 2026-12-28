@@ -269,5 +269,12 @@
   "commentary_level": "Scores level at {score}.",
   "commentary_draw": "It ends level at {score}.",
   "commentary_complete": "Session over. {score} points.",
-  "commentary_win": "{name} wins with {score} points."
+  "commentary_win": "{name} wins with {score} points.",
+  "stepper_decrease": "Decrease {label}",
+  "stepper_increase": "Increase {label}",
+  "text_lobby_screen": "Scan to join. Start once everyone is in.",
+  "action_voice": "Voice",
+  "voice_missing": "No {language} voice",
+  "spoken_player": "Player {number}",
+  "label_no_limit": "No limit"
 }

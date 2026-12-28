@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { SvelteSet, SvelteURL } from "svelte/reactivity";
   import { writable } from "svelte/store";
   import { Canvas, T } from "@threlte/core";
@@ -10,7 +10,8 @@
   import ScoreSummary from "./ScoreSummary.svelte";
   import Board from "./board.svelte";
   import MapControls from "./MapControls.svelte";
-  import MatchStage, { type Voice } from "./MatchStage.svelte";
+  import MatchStage from "./MatchStage.svelte";
+  import { spokenNames } from "$lib/stage/spoken-names";
   import { generateMap } from "$lib/workers/mapgen-client";
   import mapOptions from "$lib/multiplayer/maps.json";
   import type { GameOptions } from "$lib/wasm/avoidant_wasm";
@@ -24,6 +25,7 @@
     type BoardPulse,
     type MultiplayerSetup,
     type CompetitiveConfig,
+    type DeviceVoice,
     type HostSession,
     type MatchProgress,
     type MatchSnapshot,
@@ -40,6 +42,8 @@
     host,
     onprogress,
     voice,
+    joining,
+    controls,
     onexit,
     setup,
     invitation,
@@ -49,8 +53,13 @@
     spectator?: SpectatorSession;
     host?: HostSession;
     onprogress?: (progress: MatchProgress) => void;
-    /** Reads a shared screen's commentary aloud. */
-    voice?: Voice;
+    /** Reads a shared screen's commentary aloud. The screen shows a control for it, and says
+     * so in its place when the device has no voice for the language. */
+    voice?: DeviceVoice;
+    /** How to join, on a shared screen's lobby: the embedder's code to scan. */
+    joining?: Snippet;
+    /** A shared screen's own controls, in the header before Exit. */
+    controls?: Snippet;
     onexit: () => void;
     setup?: MultiplayerSetup;
     invitation?: string;
@@ -159,6 +168,27 @@
     }
     updateMetadata();
   }
+  const VOICE_KEY = "avoidant:tv-voice";
+  let speaking = $state(localStorage.getItem(VOICE_KEY) !== "off");
+  /** The device voice that reads this language; null when the device has none. */
+  let reader = $state<string | null>(null);
+  $effect(() => {
+    const device = voice;
+    if (!device || !display) return;
+    const read = () => (reader = device.reads(getLocale()));
+    read();
+    return device.watch(read);
+  });
+  function toggleVoice() {
+    speaking = !speaking;
+    localStorage.setItem(VOICE_KEY, speaking ? "on" : "off");
+    if (!speaking) voice?.cancel();
+  }
+  let spoken = $derived(
+    spokenNames(snapshot?.players.map((p) => p.name) ?? [], (seat) =>
+      m.spoken_player({ number: seat.toLocaleString(getLocale()) }),
+    ),
+  );
   let player = $derived(snapshot?.players.find((p) => p.id === account?.id));
   function displayName(index: number) {
     return snapshot?.players[index]?.name || m.default_player_name();
@@ -389,7 +419,7 @@
   }
 </script>
 
-<div data-theme="winter" class="not-prose h-dvh bg-transparent text-white">
+<div data-theme="winter" class="not-prose h-dvh bg-transparent text-white" class:remote={display}>
   <div
     class="panel-wrapper panel-wrapper-header fixed inset-x-0 z-20 flex justify-center bg-transparent"
   >
@@ -481,7 +511,26 @@
             {/snippet}
           </ScoreSummary>
         {/if}
-        <div class="ml-auto flex gap-2">
+        <div class="ml-auto flex gap-2" data-tv-controls>
+          {@render controls?.()}
+          {#if display && voice}
+            {#if reader}
+              <button
+                class="btn"
+                class:btn-primary={speaking}
+                aria-pressed={speaking}
+                onclick={toggleVoice}>{m.action_voice()}</button
+              >
+            {:else}
+              <button class="btn" disabled
+                >{m.voice_missing({
+                  language:
+                    new Intl.DisplayNames([getLocale()], { type: "language" }).of(getLocale()) ??
+                    getLocale(),
+                })}</button
+              >
+            {/if}
+          {/if}
           {#if snapshot?.started && !snapshot.finished && snapshot.turn !== null && !display}
             <button
               class="btn btn-secondary"
@@ -490,8 +539,10 @@
               >{m.action_pass()}</button
             >
           {/if}
-          {#if snapshot?.finished && !display && !ended}
-            <button class="btn btn-primary" onclick={again}>{m.action_play_again()}</button>
+          {#if snapshot?.finished && (!display || host) && !ended}
+            <button class="btn btn-primary" data-tv-primary onclick={again}
+              >{m.action_play_again()}</button
+            >
           {/if}
           <button class="btn btn-error" onclick={leave}>{m.action_exit()}</button>
         </div>
@@ -589,6 +640,28 @@
       </div>
     </div>
   {/if}
+  {#if display && snapshot && !snapshot.started}
+    <div class="panel-wrapper panel-wrapper-card fixed inset-x-0 z-10 flex justify-center px-3">
+      <div class="panel-shell panel-card w-full max-w-md space-y-4 py-6 text-slate-700">
+        <p>{m.text_lobby_screen()}</p>
+        {@render joining?.()}
+        <div class="flex flex-wrap justify-center gap-3" aria-label={m.field_player_name()}>
+          {#each snapshot.players as p, i (p.id)}<span class="font-semibold">{displayName(i)}</span
+            >{/each}
+        </div>
+        {#if host}
+          <div class="flex flex-wrap justify-center gap-2">
+            <button
+              class="btn btn-primary"
+              data-tv-primary
+              disabled={snapshot.players.length < 2}
+              onclick={start}>{m.action_start_match()}</button
+            >
+          </div>
+        {/if}
+      </div>
+    </div>
+  {/if}
   {#if board && geometry && display && snapshot}
     <div class="game-canvas-container h-full w-full">
       {#key snapshot.play}
@@ -597,7 +670,8 @@
           {flat}
           {snapshot}
           name={displayName}
-          {voice}
+          spoken={(index) => spoken[index]}
+          voice={speaking && reader ? voice : undefined}
           pixels={STAGE_PIXELS}
           antialias={STAGE_ANTIALIAS}
         />
