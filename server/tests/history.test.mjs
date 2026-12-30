@@ -15,6 +15,7 @@ test("Postgres archive is atomic, idempotent, participant-only and paginated", a
       outsider = await pg.account("outsider");
     const record = {
       id: randomUUID(),
+      roomObject: "d".repeat(64),
       map: "small",
       options: { mode: "territory" },
       startedAt: 1000,
@@ -34,6 +35,12 @@ test("Postgres archive is atomic, idempotent, participant-only and paginated", a
     };
     await saveHistory(env, record);
     await saveHistory(env, record);
+    // The room object that ran the match, so its metered cost can be set beside it.
+    assert.equal(
+      (await pg.db.query("SELECT room_object FROM games.match WHERE id=$1", [record.id])).rows[0]
+        .room_object,
+      "d".repeat(64),
+    );
     assert.equal((await listHistory(env, a, null)).matches.length, 1);
     assert.equal((await listHistory(env, b, null)).matches.length, 1);
     assert.equal((await listHistory(env, outsider, null)).matches.length, 0);

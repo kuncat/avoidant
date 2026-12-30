@@ -8,6 +8,7 @@ export async function database() {
   const migrations = new URL("../../../kuncat.com/platform/migrations/", import.meta.url);
   await db.exec(readFileSync(new URL("001_accounts.sql", migrations), "utf8"));
   await db.exec(readFileSync(new URL("002_games.sql", migrations), "utf8"));
+  await db.exec(readFileSync(new URL("004_match_room.sql", migrations), "utf8"));
   async function query(client, query) {
     const result = await client.query(query.query, query.params);
     return {

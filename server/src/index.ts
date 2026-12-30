@@ -625,6 +625,7 @@ export class MatchRoom extends DurableObject<Env> {
     }
     await saveHistory(this.environment, {
       id: record,
+      roomObject: this.ctx.id.toString(),
       map: saved.map,
       options: snapshot.options,
       startedAt: snapshot.startedAt,

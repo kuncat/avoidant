@@ -7,6 +7,8 @@ export interface HistoryEnv {
 }
 export interface ArchiveRecord {
   id: string;
+  /** The Durable Object id of the room that ran the match, for cost per session. */
+  roomObject: string;
   map: string;
   options: Snapshot["options"];
   startedAt: number | null;
@@ -21,10 +23,10 @@ export async function saveHistory(env: HistoryEnv, record: ArchiveRecord) {
   const sql = neon(env.DATABASE_URL);
   // A single transaction publishes the match and every participant together.
   await sql.transaction([
-    sql`INSERT INTO games.match (id, product, map, options, initial_state, started_at_ms, finished_at_ms, replay_key, replay_sha256, engines)
+    sql`INSERT INTO games.match (id, product, map, options, initial_state, started_at_ms, finished_at_ms, replay_key, replay_sha256, engines, room_object)
       VALUES (${record.id}::uuid, 'avoidant', ${record.map}, ${JSON.stringify(record.options)}::jsonb,
         ${JSON.stringify(record.initial)}::jsonb, ${record.startedAt}, ${record.finishedAt},
-        ${record.replayKey}, ${record.replaySha256}, ${JSON.stringify(record.engines)}::jsonb)
+        ${record.replayKey}, ${record.replaySha256}, ${JSON.stringify(record.engines)}::jsonb, ${record.roomObject})
       ON CONFLICT (id) DO NOTHING`,
     sql`INSERT INTO games.participant (match_id, account_id, slot, name, score, claims, voids, cumulative_ms)
       SELECT ${record.id}::uuid, (p->>'id')::uuid, (ordinality - 1)::int, coalesce(p->>'name',''),
