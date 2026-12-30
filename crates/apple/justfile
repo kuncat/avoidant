@@ -1,0 +1,44 @@
+# The Apple TV map generator: `avoidant-apple`, the C ABI over the map generator that
+# `kuncat.com/tv/apple` links. Recipes run from the repository root.
+
+# Format, lint and test the Apple crate on this host; its tests run the C boundary.
+[no-cd]
+check:
+    cargo fmt -p avoidant-apple --check
+    cargo clippy -p avoidant-apple --no-deps --all-targets -- -D warnings
+    cargo test -p avoidant-apple
+
+# The library is linked into one object that exports only `avoidant_*`, so its Rust runtime
+# stays its own and the app links it beside Kracy's and Ke̐cho's engines; its header and module
+# map go in a folder named for the module. The XCFramework is not committed.
+
+# On a Mac: build the generator for Apple TV and its simulator as ../kuncat.com/tv/apple/Vendor/AvoidantEngine.xcframework.
+[no-cd]
+xcframework:
+    rustup target add aarch64-apple-tvos aarch64-apple-tvos-sim
+    cargo build -p avoidant-apple --release --target aarch64-apple-tvos
+    cargo build -p avoidant-apple --release --target aarch64-apple-tvos-sim
+    for target in aarch64-apple-tvos aarch64-apple-tvos-sim; do \
+      case $target in \
+        *-sim) platform=tvos-simulator sdk=appletvsimulator ;; \
+        *) platform=tvos sdk=appletvos ;; \
+      esac && \
+      least=$(rustc --target $target --print deployment-target | cut -d= -f2) && \
+      built=target/$target/release/xcframework && \
+      rm -rf $built && mkdir -p $built/include/AvoidantEngineFFI && \
+      cp crates/apple/include/avoidant.h crates/apple/include/module.modulemap \
+        $built/include/AvoidantEngineFFI && \
+      xcrun ld -r -arch arm64 \
+        -platform_version $platform $least $(xcrun --sdk $sdk --show-sdk-version) \
+        -exported_symbol '_avoidant_*' -all_load \
+        target/$target/release/libavoidant_apple.a -o $built/avoidant.o && \
+      xcrun libtool -static -o $built/libavoidant_apple.a $built/avoidant.o || exit 1; \
+    done
+    rm -rf ../kuncat.com/tv/apple/Vendor/AvoidantEngine.xcframework
+    mkdir -p ../kuncat.com/tv/apple/Vendor
+    xcodebuild -create-xcframework \
+      -library target/aarch64-apple-tvos/release/xcframework/libavoidant_apple.a \
+      -headers target/aarch64-apple-tvos/release/xcframework/include \
+      -library target/aarch64-apple-tvos-sim/release/xcframework/libavoidant_apple.a \
+      -headers target/aarch64-apple-tvos-sim/release/xcframework/include \
+      -output ../kuncat.com/tv/apple/Vendor/AvoidantEngine.xcframework

@@ -61,6 +61,17 @@ You can preview the production build with `npm run preview`.
 cd crates/game && wasm-pack test --headless --firefox
 ```
 
+### Apple TV map generator
+
+`crates/apple` is the C boundary the Apple TV app (`kuncat.com/tv/apple`) links: the same map
+generator, asked for a catalog map by name. `just apple::check` formats, lints and tests it on
+any host; on a Mac, `just apple::xcframework` builds
+`../kuncat.com/tv/apple/Vendor/AvoidantEngine.xcframework`.
+
+`src/lib/stage/stage-cases.json` is what the shared screen's logic answers for fixed inputs;
+the Apple TV app's Swift twin is tested against a copy. After changing that logic, rewrite it:
+`STAGE_CASES=write npx vitest --run src/lib/stage/stage-cases.test.ts`.
+
 ## Multiplayer
 
 The existing New Game menu offers Solo, Collaborative and Territory. All

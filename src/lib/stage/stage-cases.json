@@ -1,0 +1,4800 @@
+{
+  "plays": [
+    {
+      "name": "the match starts",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": false,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [{ "kind": "start" }]
+    },
+    {
+      "name": "nothing before the start",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": false,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": false,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": []
+    },
+    {
+      "name": "a lone mover is credited every cell that opened",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 3,
+            "claims": 3,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 1 },
+          { "revealed": true, "count": 0, "owner": 1 },
+          { "revealed": true, "count": 2, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [0, 1, 2], "claimed": 3 },
+        { "kind": "lead", "player": 1 }
+      ]
+    },
+    {
+      "name": "one cell opened shows its count",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 1,
+            "claims": 1,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": true, "count": 3, "owner": 0 },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [4], "claimed": 1, "count": 3 },
+        { "kind": "lead", "player": 0 }
+      ]
+    },
+    {
+      "name": "a void",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 1,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": true, "isVoid": true, "owner": 0 },
+          { "revealed": true, "count": 1, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [{ "kind": "void", "player": 0, "cells": [2] }]
+    },
+    {
+      "name": "a pass",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 1,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [{ "kind": "pass", "player": 0 }]
+    },
+    {
+      "name": "the turn moves on with nobody moving: out of time",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 1,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [{ "kind": "timeout", "player": 0 }]
+    },
+    {
+      "name": "two movers in one step are each credited what they own",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "c",
+            "name": "Cy",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 2,
+            "claims": 2,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "c",
+            "name": "Cy",
+            "score": 1,
+            "claims": 1,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": true, "count": 1, "owner": 2 }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [0, 1], "claimed": 2 },
+        { "kind": "open", "player": 2, "cells": [5], "claimed": 1, "count": 1 },
+        { "kind": "lead", "player": 0 }
+      ]
+    },
+    {
+      "name": "a new leader",
+      "previous": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 3,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 5,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": true, "count": 0, "owner": 1 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "lead", "player": 1 }
+      ]
+    },
+    {
+      "name": "the scores draw level",
+      "previous": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 3,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": true, "count": 0, "owner": 1 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "level", "score": 2 }
+      ]
+    },
+    {
+      "name": "a territory match is won",
+      "previous": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 4,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 3,
+        "started": true,
+        "finished": true,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 4,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 1,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": true, "count": 0, "owner": 1 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "finish", "winner": 0, "score": 4, "team": false }
+      ]
+    },
+    {
+      "name": "a territory match ends level",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": true,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [{ "kind": "finish", "winner": null, "score": 0, "team": false }]
+    },
+    {
+      "name": "a collaborative match ends with the team's score",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "collaborative",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 2,
+        "started": true,
+        "finished": true,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "collaborative",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 7,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 1,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 2,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": true, "count": 0, "owner": 0 },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [0], "claimed": 0, "count": 0 },
+        { "kind": "finish", "winner": null, "score": 9, "team": true }
+      ]
+    },
+    {
+      "name": "a new match in the room is not a play",
+      "previous": {
+        "version": 1,
+        "revision": 1,
+        "started": true,
+        "finished": true,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 0,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "next": {
+        "version": 1,
+        "revision": 9,
+        "started": false,
+        "finished": false,
+        "turn": 0,
+        "turnDeadline": 0,
+        "deadline": 0,
+        "startedAt": 0,
+        "finishedAt": null,
+        "hosted": true,
+        "play": 1,
+        "options": {
+          "mode": "territory",
+          "bordering": false,
+          "floodLimit": null,
+          "turnBased": true
+        },
+        "players": [
+          {
+            "id": "a",
+            "name": "Ada",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          },
+          {
+            "id": "b",
+            "name": "Ben",
+            "score": 0,
+            "claims": 0,
+            "voids": 0,
+            "sequence": 0,
+            "cumulativeMs": 0
+          }
+        ],
+        "cells": [
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null },
+          { "revealed": false, "owner": null }
+        ]
+      },
+      "plays": []
+    }
+  ],
+  "calls": [
+    {
+      "name": "start",
+      "play": { "kind": "start" },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_start" },
+      "priority": 2
+    },
+    {
+      "name": "void",
+      "play": { "kind": "void", "player": 1, "cells": [3] },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_void", "name": "Ben" },
+      "priority": 4
+    },
+    {
+      "name": "pass",
+      "play": { "kind": "pass", "player": 2 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_pass", "name": "Cy" },
+      "priority": 0
+    },
+    {
+      "name": "timeout",
+      "play": { "kind": "timeout", "player": 0 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_timeout", "name": "Ada" },
+      "priority": 1
+    },
+    {
+      "name": "lead",
+      "play": { "kind": "lead", "player": 1 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_lead", "name": "Ben" },
+      "priority": 3
+    },
+    {
+      "name": "level",
+      "play": { "kind": "level", "score": 12 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_level", "score": 12 },
+      "priority": 3
+    },
+    {
+      "name": "win",
+      "play": { "kind": "finish", "winner": 2, "score": 40, "team": false },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_win", "name": "Cy", "score": 40 },
+      "priority": 5
+    },
+    {
+      "name": "draw",
+      "play": { "kind": "finish", "winner": null, "score": 20, "team": false },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_draw", "score": 20 },
+      "priority": 5
+    },
+    {
+      "name": "team finish",
+      "play": { "kind": "finish", "winner": null, "score": 90, "team": true },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_complete", "score": 90 },
+      "priority": 5
+    },
+    {
+      "name": "one cell with a count",
+      "play": { "kind": "open", "player": 0, "cells": [1], "claimed": 1, "count": 3 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_count", "name": "Ada", "count": 3 },
+      "priority": 1
+    },
+    {
+      "name": "one cell with no count",
+      "play": { "kind": "open", "player": 0, "cells": [1], "claimed": 1, "count": 0 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_open_one", "name": "Ada" },
+      "priority": 1
+    },
+    {
+      "name": "a few cells taken",
+      "play": { "kind": "open", "player": 1, "cells": [1, 2, 3], "claimed": 3 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_take", "name": "Ben", "count": 3 },
+      "priority": 1
+    },
+    {
+      "name": "a few cells opened, none taken",
+      "play": { "kind": "open", "player": 1, "cells": [1, 2, 3], "claimed": 0 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_open", "name": "Ben", "count": 3 },
+      "priority": 1
+    },
+    {
+      "name": "a sweep: 4% of the map",
+      "play": { "kind": "open", "player": 2, "cells": [1, 2, 3, 4, 5, 6, 7], "claimed": 7 },
+      "cells": 160,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_sweep", "name": "Cy", "count": 7 },
+      "priority": 2
+    },
+    {
+      "name": "the same seven cells on a larger map are no sweep",
+      "play": { "kind": "open", "player": 2, "cells": [1, 2, 3, 4, 5, 6, 7], "claimed": 7 },
+      "cells": 320,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_take", "name": "Cy", "count": 7 },
+      "priority": 1
+    }
+  ],
+  "booth": [
+    {
+      "name": "a line is held for its reading time, then the screen is clear",
+      "steps": [
+        {
+          "at": 0,
+          "say": [{ "text": "Ada opens a cell.", "priority": 1 }],
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": true }
+        },
+        {
+          "at": 200,
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": false }
+        },
+        {
+          "at": 2199,
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": false }
+        },
+        { "at": 2200, "line": null }
+      ]
+    },
+    {
+      "name": "a long line is held longer",
+      "steps": [
+        {
+          "at": 0,
+          "say": [
+            {
+              "text": "Bartholomew clears 48 cells in one move.",
+              "speech": "Bart clears 48 cells in one move.",
+              "priority": 2
+            }
+          ],
+          "line": {
+            "text": "Bartholomew clears 48 cells in one move.",
+            "speech": "Bart clears 48 cells in one move.",
+            "began": true
+          }
+        },
+        {
+          "at": 2700,
+          "line": {
+            "text": "Bartholomew clears 48 cells in one move.",
+            "speech": "Bart clears 48 cells in one move.",
+            "began": false
+          }
+        },
+        { "at": 2800, "line": null }
+      ]
+    },
+    {
+      "name": "a more important line interrupts; a lesser one waits its turn",
+      "steps": [
+        {
+          "at": 0,
+          "say": [{ "text": "Ada opens a cell.", "priority": 1 }],
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": true }
+        },
+        {
+          "at": 400,
+          "say": [{ "text": "Ben passes.", "priority": 0 }],
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": false }
+        },
+        {
+          "at": 600,
+          "say": [{ "text": "Cy hits a void.", "priority": 4 }],
+          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": true }
+        },
+        {
+          "at": 800,
+          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": false }
+        },
+        { "at": 2800, "line": { "text": "Ben passes.", "speech": "Ben passes.", "began": true } },
+        { "at": 3000, "line": { "text": "Ben passes.", "speech": "Ben passes.", "began": false } }
+      ]
+    },
+    {
+      "name": "a line that waited too long is dropped; of equals the oldest goes first",
+      "steps": [
+        {
+          "at": 0,
+          "say": [{ "text": "Ada wins with 40 points.", "priority": 5 }],
+          "line": {
+            "text": "Ada wins with 40 points.",
+            "speech": "Ada wins with 40 points.",
+            "began": true
+          }
+        },
+        {
+          "at": 100,
+          "say": [{ "text": "Ben passes.", "priority": 0 }],
+          "line": {
+            "text": "Ada wins with 40 points.",
+            "speech": "Ada wins with 40 points.",
+            "began": false
+          }
+        },
+        {
+          "at": 1000,
+          "say": [
+            { "text": "Cy opens a cell.", "priority": 1 },
+            { "text": "Ada opens a cell.", "priority": 1 }
+          ],
+          "line": {
+            "text": "Ada wins with 40 points.",
+            "speech": "Ada wins with 40 points.",
+            "began": false
+          }
+        },
+        {
+          "at": 2200,
+          "line": { "text": "Cy opens a cell.", "speech": "Cy opens a cell.", "began": true }
+        },
+        {
+          "at": 4400,
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": true }
+        },
+        { "at": 6600, "line": null }
+      ]
+    }
+  ],
+  "spoken": [
+    {
+      "name": "the first word, without digits",
+      "names": ["anita82593", "Ben Okri"],
+      "spoken": ["anita", "Ben"]
+    },
+    {
+      "name": "the same word is told apart by closing digits",
+      "names": ["anita82593", "anita82513"],
+      "spoken": ["anita 93", "anita 13"]
+    },
+    {
+      "name": "one digit is enough when it differs",
+      "names": ["sam41", "sam42", "Sam"],
+      "spoken": ["sam 1", "sam 2", "Sam 3"]
+    },
+    {
+      "name": "by seat when digits cannot",
+      "names": ["Mo", "mo", "Lee"],
+      "spoken": ["Mo 1", "mo 2", "Lee"]
+    },
+    {
+      "name": "no word of two letters: the seat",
+      "names": ["7", null, "x", "অনিতা১২"],
+      "spoken": ["Player 1", "Player 2", "Player 3", "অনিতা"]
+    },
+    {
+      "name": "capitals are not spelled out",
+      "names": ["ANITA", "McKay", "IBM2000"],
+      "spoken": ["Anita", "McKay", "Ibm"]
+    }
+  ],
+  "setups": [
+    {
+      "name": "what the form starts with",
+      "choice": {
+        "mode": "territory",
+        "shape": "icosahedron",
+        "size": "medium",
+        "matchMinutes": 60,
+        "bordering": false,
+        "turnBased": true,
+        "turnTimer": true,
+        "turnSeconds": 5,
+        "floodLimit": null,
+        "public": false
+      },
+      "setup": {
+        "public": false,
+        "mode": "territory",
+        "map": "medium",
+        "bordering": false,
+        "turnBased": true,
+        "floodLimit": null,
+        "matchMinutes": 60,
+        "turnSeconds": 5
+      }
+    },
+    {
+      "name": "another shape names its size; collaborative play has no borders or turns",
+      "choice": {
+        "mode": "collaborative",
+        "shape": "cube",
+        "size": "large",
+        "matchMinutes": 60,
+        "bordering": true,
+        "turnBased": true,
+        "turnTimer": true,
+        "turnSeconds": 5,
+        "floodLimit": null,
+        "public": false
+      },
+      "setup": {
+        "public": false,
+        "mode": "collaborative",
+        "map": "cube-large",
+        "bordering": false,
+        "turnBased": false,
+        "floodLimit": null,
+        "matchMinutes": 60,
+        "turnSeconds": 5
+      }
+    },
+    {
+      "name": "no turn timer, a flood limit, a public game",
+      "choice": {
+        "mode": "territory",
+        "shape": "flat",
+        "size": "small",
+        "matchMinutes": 15,
+        "bordering": true,
+        "turnBased": true,
+        "turnTimer": false,
+        "turnSeconds": 5,
+        "floodLimit": 8,
+        "public": true
+      },
+      "setup": {
+        "public": true,
+        "mode": "territory",
+        "map": "flat-small",
+        "bordering": true,
+        "turnBased": true,
+        "floodLimit": 8,
+        "matchMinutes": 15,
+        "turnSeconds": null
+      }
+    }
+  ],
+  "steps": {
+    "matchMinutes": [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 480, 720, 1440],
+    "turnSeconds": [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 300, 600],
+    "floodLimits": [null, 0, 1, 2, 3, 5, 8, 12, 20, 40, 80, 160],
+    "cases": [
+      { "values": "matchMinutes", "value": 60, "by": 1, "result": 90 },
+      { "values": "matchMinutes", "value": 5, "by": -1, "result": 5 },
+      { "values": "matchMinutes", "value": 1440, "by": 1, "result": 1440 },
+      { "values": "turnSeconds", "value": 5, "by": -1, "result": 3 },
+      { "values": "floodLimits", "value": null, "by": 1, "result": 0 },
+      { "values": "floodLimits", "value": 0, "by": -1, "result": null }
+    ]
+  },
+  "subdivisions": [
+    { "cells": 1, "cut": 4 },
+    { "cells": 80, "cut": 4 },
+    { "cells": 160, "cut": 4 },
+    { "cells": 320, "cut": 4 },
+    { "cells": 416, "cut": 4 },
+    { "cells": 417, "cut": 3 },
+    { "cells": 1666, "cut": 2 },
+    { "cells": 1667, "cut": 1 },
+    { "cells": 5000, "cut": 1 }
+  ],
+  "arenas": {
+    "ball": {
+      "flat": false,
+      "radius": 36,
+      "fov": 0.872664626,
+      "aspect": 1.777777778,
+      "cells": [
+        {
+          "centroid": [4.72857008, 29.625, 0],
+          "normal": [0.157619003, 0.9875, 0],
+          "neighbors": [3, 2, 5, 1, 8, 4]
+        },
+        {
+          "centroid": [-6.001040045, 28.875, 5.497444259],
+          "normal": [-0.200034668, 0.9625, 0.183248142],
+          "neighbors": [6, 4, 0, 9, 3, 2]
+        },
+        {
+          "centroid": [0.91268594, 28.125, -10.399585539],
+          "normal": [0.030422865, 0.9375, -0.346652851],
+          "neighbors": [7, 0, 5, 10, 4, 15]
+        },
+        {
+          "centroid": [7.46694492, 27.375, 9.739307396],
+          "normal": [0.248898164, 0.9125, 0.32464358],
+          "neighbors": [0, 8, 11, 6, 1, 16]
+        },
+        {
+          "centroid": [-13.612907126, 26.625, -2.407931595],
+          "normal": [-0.453763571, 0.8875, -0.080264387],
+          "neighbors": [1, 9, 12, 7, 17, 2]
+        },
+        {
+          "centroid": [12.809649766, 25.875, -8.148450642],
+          "normal": [0.426988326, 0.8625, -0.271615021],
+          "neighbors": [13, 10, 0, 2, 18, 8]
+        },
+        {
+          "centroid": [-4.255724457, 25.125, 15.831082855],
+          "normal": [-0.141857482, 0.8375, 0.527702762],
+          "neighbors": [1, 14, 11, 3, 19, 9]
+        },
+        {
+          "centroid": [-8.060727239, 24.375, -15.520439793],
+          "normal": [-0.268690908, 0.8125, -0.517347993],
+          "neighbors": [2, 15, 12, 20, 4, 10]
+        },
+        {
+          "centroid": [17.36752433, 23.625, 6.34259203],
+          "normal": [0.578917478, 0.7875, 0.211419734],
+          "neighbors": [3, 16, 13, 21, 5, 0]
+        },
+        {
+          "centroid": [-17.941220435, 22.875, 7.405874986],
+          "normal": [-0.598040681, 0.7625, 0.2468625],
+          "neighbors": [17, 4, 14, 22, 1, 6]
+        },
+        {
+          "centroid": [8.587295327, 22.125, -18.350551326],
+          "normal": [0.286243178, 0.7375, -0.611685044],
+          "neighbors": [18, 5, 2, 23, 15, 7]
+        },
+        {
+          "centroid": [6.29997422, 21.375, 20.085310548],
+          "normal": [0.209999141, 0.7125, 0.669510352],
+          "neighbors": [19, 6, 3, 24, 16, 8]
+        },
+        {
+          "centroid": [-18.849085911, 20.625, -10.923430566],
+          "normal": [-0.628302864, 0.6875, -0.364114352],
+          "neighbors": [20, 4, 7, 25, 17, 33]
+        },
+        {
+          "centroid": [21.947718711, 19.875, -4.82514439],
+          "normal": [0.731590624, 0.6625, -0.160838146],
+          "neighbors": [21, 5, 26, 8, 18, 34]
+        },
+        {
+          "centroid": [-13.293260191, 19.125, 18.908294701],
+          "normal": [-0.443108673, 0.6375, 0.63027649],
+          "neighbors": [22, 6, 27, 9, 19, 35]
+        },
+        {
+          "centroid": [-3.047517615, 18.375, -23.517483101],
+          "normal": [-0.10158392, 0.6125, -0.783916103],
+          "neighbors": [7, 23, 28, 10, 20, 2]
+        },
+        {
+          "centroid": [18.563173357, 17.625, 15.645062158],
+          "normal": [0.618772445, 0.5875, 0.521502072],
+          "neighbors": [8, 24, 29, 11, 21, 3]
+        },
+        {
+          "centroid": [-24.782737334, 16.875, 1.024843995],
+          "normal": [-0.826091244, 0.5625, 0.034161467],
+          "neighbors": [9, 25, 30, 12, 22, 4]
+        },
+        {
+          "centroid": [17.931904474, 16.125, -17.844640005],
+          "normal": [0.597730149, 0.5375, -0.594821334],
+          "neighbors": [10, 26, 31, 13, 5, 23]
+        },
+        {
+          "centroid": [-1.189920136, 15.375, 25.733120003],
+          "normal": [-0.039664005, 0.5125, 0.857770667],
+          "neighbors": [11, 27, 32, 6, 14, 24]
+        },
+        {
+          "centroid": [-16.782536469, 14.625, -20.111087605],
+          "normal": [-0.559417882, 0.4875, -0.670369587],
+          "neighbors": [12, 28, 33, 7, 15, 25]
+        },
+        {
+          "centroid": [26.361037514, 13.875, 3.546840314],
+          "normal": [0.87870125, 0.4625, 0.11822801],
+          "neighbors": [13, 29, 34, 8, 16, 26]
+        },
+        {
+          "centroid": [-22.143927873, 13.125, 15.407168245],
+          "normal": [-0.738130929, 0.4375, 0.513572275],
+          "neighbors": [14, 30, 35, 9, 17, 27]
+        },
+        {
+          "centroid": [5.998146645, 12.375, -26.662363208],
+          "normal": [0.199938221, 0.4125, -0.88874544],
+          "neighbors": [15, 31, 36, 10, 18, 28]
+        },
+        {
+          "centroid": [13.750079572, 11.625, 23.99572226],
+          "normal": [0.458335986, 0.3875, 0.799857409],
+          "neighbors": [16, 32, 37, 11, 19, 29]
+        },
+        {
+          "centroid": [-26.636826222, 10.875, -8.497874077],
+          "normal": [-0.887894207, 0.3625, -0.283262469],
+          "neighbors": [17, 38, 33, 12, 20, 46]
+        },
+        {
+          "centroid": [25.635809049, 10.125, -11.844394008],
+          "normal": [0.854526968, 0.3375, -0.394813134],
+          "neighbors": [18, 39, 34, 13, 21, 47]
+        },
+        {
+          "centroid": [-11.001788348, 9.375, 26.28821082],
+          "normal": [-0.366726278, 0.3125, 0.876273694],
+          "neighbors": [19, 40, 35, 14, 22, 48]
+        },
+        {
+          "centroid": [-9.724891202, 8.625, -27.037674939],
+          "normal": [-0.32416304, 0.2875, -0.901255831],
+          "neighbors": [20, 41, 36, 15, 23, 49]
+        },
+        {
+          "centroid": [25.624428225, 7.875, 13.467481321],
+          "normal": [0.854147608, 0.2625, 0.448916044],
+          "neighbors": [21, 42, 37, 16, 50, 24]
+        },
+        {
+          "centroid": [-28.179078396, 7.125, 7.427914631],
+          "normal": [-0.939302613, 0.2375, 0.247597154],
+          "neighbors": [22, 43, 38, 17, 51, 25]
+        },
+        {
+          "centroid": [15.854567437, 6.375, -24.657495136],
+          "normal": [0.528485581, 0.2125, -0.821916505],
+          "neighbors": [44, 23, 39, 18, 52, 26]
+        },
+        {
+          "centroid": [4.991166564, 5.625, 29.04216988],
+          "normal": [0.166372219, 0.1875, 0.968072329],
+          "neighbors": [45, 24, 40, 19, 53, 27]
+        },
+        {
+          "centroid": [-23.403439244, 4.875, -18.124938801],
+          "normal": [-0.780114641, 0.1625, -0.604164627],
+          "neighbors": [46, 25, 20, 41, 54, 28]
+        },
+        {
+          "centroid": [29.61359614, 4.125, -2.453425907],
+          "normal": [0.987119871, 0.1375, -0.081780864],
+          "neighbors": [47, 26, 21, 42, 55, 29]
+        },
+        {
+          "centroid": [-20.243050914, 3.375, 21.882144883],
+          "normal": [-0.674768364, 0.1125, 0.729404829],
+          "neighbors": [48, 22, 27, 43, 56, 30]
+        },
+        {
+          "centroid": [0.145786999, 2.625, -29.88457999],
+          "normal": [0.004859567, 0.0875, -0.996152666],
+          "neighbors": [49, 23, 28, 44, 57, 31]
+        },
+        {
+          "centroid": [20.117148216, 1.875, 22.176219756],
+          "normal": [0.670571607, 0.0625, 0.739207325],
+          "neighbors": [50, 24, 29, 45, 58, 32]
+        },
+        {
+          "centroid": [-29.850969893, 1.125, -2.76658118],
+          "normal": [-0.99503233, 0.0375, -0.092219373],
+          "neighbors": [51, 25, 30, 46, 59, 17]
+        },
+        {
+          "centroid": [23.894916243, 0.375, -18.135389511],
+          "normal": [0.796497208, 0.0125, -0.604512984],
+          "neighbors": [52, 26, 31, 47, 60, 18]
+        },
+        {
+          "centroid": [-5.369087984, -0.375, 29.513255822],
+          "normal": [-0.178969599, -0.0125, 0.983775194],
+          "neighbors": [27, 53, 48, 32, 19, 61]
+        },
+        {
+          "centroid": [-15.966929218, -1.125, -25.373047636],
+          "normal": [-0.532230974, -0.0375, -0.845768255],
+          "neighbors": [28, 54, 49, 33, 20, 62]
+        },
+        {
+          "centroid": [28.876549568, -1.875, 7.913865052],
+          "normal": [0.962551652, -0.0625, 0.263795502],
+          "neighbors": [29, 55, 50, 34, 21, 47]
+        },
+        {
+          "centroid": [-26.588217822, -2.625, 13.644634405],
+          "normal": [-0.886273927, -0.0875, 0.454821147],
+          "neighbors": [30, 56, 51, 35, 22, 48]
+        },
+        {
+          "centroid": [10.362301544, -3.375, -27.950529185],
+          "normal": [0.345410051, -0.1125, -0.931684306],
+          "neighbors": [31, 57, 52, 36, 23, 49]
+        },
+        {
+          "centroid": [11.203842465, -4.125, 27.521960123],
+          "normal": [0.373461416, -0.1375, 0.917398671],
+          "neighbors": [32, 53, 58, 37, 24, 50]
+        },
+        {
+          "centroid": [-26.74934864, -4.875, -12.677015513],
+          "normal": [-0.891644955, -0.1625, -0.422567184],
+          "neighbors": [33, 54, 59, 38, 25, 51]
+        },
+        {
+          "centroid": [28.159937541, -5.625, -8.682009713],
+          "normal": [0.938664585, -0.1875, -0.289400324],
+          "neighbors": [34, 55, 39, 60, 26, 52]
+        },
+        {
+          "centroid": [-14.822234395, -6.375, 25.291515228],
+          "normal": [-0.49407448, -0.2125, 0.843050508],
+          "neighbors": [35, 56, 40, 61, 27, 53]
+        },
+        {
+          "centroid": [-6.118353739, -7.125, -28.492106319],
+          "normal": [-0.203945125, -0.2375, -0.949736877],
+          "neighbors": [57, 36, 41, 62, 28, 54]
+        },
+        {
+          "centroid": [23.599738966, -7.875, 16.764149121],
+          "normal": [0.786657966, -0.2625, 0.558804971],
+          "neighbors": [58, 37, 42, 63, 29, 55]
+        },
+        {
+          "centroid": [-28.512839404, -8.625, 3.553500262],
+          "normal": [-0.95042798, -0.2875, 0.118450009],
+          "neighbors": [59, 38, 43, 64, 56, 30]
+        },
+        {
+          "centroid": [18.471231135, -9.375, -21.700760249],
+          "normal": [0.615707704, -0.3125, -0.723358675],
+          "neighbors": [60, 39, 44, 65, 57, 31]
+        },
+        {
+          "centroid": [1.029148089, -10.125, 28.221006878],
+          "normal": [0.034304936, -0.3375, 0.940700229],
+          "neighbors": [61, 40, 45, 66, 58, 32]
+        },
+        {
+          "centroid": [-19.625164804, -10.875, -19.914499276],
+          "normal": [-0.65417216, -0.3625, -0.663816643],
+          "neighbors": [62, 41, 46, 67, 59, 33]
+        },
+        {
+          "centroid": [27.62001054, -11.625, 1.412229708],
+          "normal": [0.920667018, -0.3875, 0.047074324],
+          "neighbors": [63, 47, 42, 68, 60, 50]
+        },
+        {
+          "centroid": [-21.067719408, -12.375, 17.407198912],
+          "normal": [-0.702257314, -0.4125, 0.580239964],
+          "neighbors": [64, 48, 43, 69, 61, 51]
+        },
+        {
+          "centroid": [3.727623031, -13.125, -26.717769397],
+          "normal": [0.124254101, -0.4375, -0.890592313],
+          "neighbors": [65, 49, 44, 70, 62, 52]
+        },
+        {
+          "centroid": [15.084603896, -13.875, 21.907512417],
+          "normal": [0.50282013, -0.4625, 0.730250414],
+          "neighbors": [66, 50, 45, 71, 63, 53]
+        },
+        {
+          "centroid": [-25.526651364, -14.625, -5.873622829],
+          "normal": [-0.850888379, -0.4875, -0.195787428],
+          "neighbors": [67, 51, 46, 72, 64, 54]
+        },
+        {
+          "centroid": [22.413333261, -15.375, -12.698498618],
+          "normal": [0.747111109, -0.5125, -0.423283287],
+          "neighbors": [68, 52, 47, 73, 65, 55]
+        },
+        {
+          "centroid": [-7.806401071, -16.125, 24.06334302],
+          "normal": [-0.260213369, -0.5375, 0.802111434],
+          "neighbors": [69, 53, 48, 66, 74, 56]
+        },
+        {
+          "centroid": [-10.293355374, -16.875, -22.567259695],
+          "normal": [-0.343111846, -0.5625, -0.75224199],
+          "neighbors": [70, 54, 49, 67, 57, 75]
+        },
+        {
+          "centroid": [22.348641497, -17.625, 9.481434398],
+          "normal": [0.744954717, -0.5875, 0.316047813],
+          "neighbors": [71, 55, 50, 68, 58, 76]
+        },
+        {
+          "centroid": [-22.353482767, -18.375, 7.917144888],
+          "normal": [-0.745116092, -0.6125, 0.26390483],
+          "neighbors": [72, 56, 51, 69, 59, 77]
+        },
+        {
+          "centroid": [10.852796925, -19.125, -20.407135367],
+          "normal": [0.361759898, -0.6375, -0.680237846],
+          "neighbors": [57, 73, 52, 70, 60, 44]
+        },
+        {
+          "centroid": [5.62178478, -19.875, 21.757295579],
+          "normal": [0.187392826, -0.6625, 0.725243186],
+          "neighbors": [58, 74, 53, 71, 61, 45]
+        },
+        {
+          "centroid": [-18.266701412, -20.625, -11.871688781],
+          "normal": [-0.608890047, -0.6875, -0.395722959],
+          "neighbors": [59, 75, 72, 54, 62, 46]
+        },
+        {
+          "centroid": [20.763165651, -21.375, -3.464148833],
+          "normal": [0.692105522, -0.7125, -0.115471628],
+          "neighbors": [60, 73, 76, 55, 63, 71]
+        },
+        {
+          "centroid": [-12.48350714, -22.125, 15.957644704],
+          "normal": [-0.416116905, -0.7375, 0.53192149],
+          "neighbors": [61, 74, 77, 56, 64, 72]
+        },
+        {
+          "centroid": [-1.508177712, -22.875, -19.350963154],
+          "normal": [-0.05027259, -0.7625, -0.645032105],
+          "neighbors": [62, 75, 65, 57, 78, 73]
+        },
+        {
+          "centroid": [13.511035989, -23.625, 12.621857292],
+          "normal": [0.450367866, -0.7875, 0.420728576],
+          "neighbors": [76, 63, 66, 58, 74, 79]
+        },
+        {
+          "centroid": [-17.48800334, -24.375, -0.170628746],
+          "normal": [-0.582933445, -0.8125, -0.005687625],
+          "neighbors": [77, 64, 67, 59, 75, 69]
+        },
+        {
+          "centroid": [12.195237873, -25.125, -10.954932598],
+          "normal": [0.406507929, -0.8375, -0.36516442],
+          "neighbors": [78, 65, 68, 76, 60, 70]
+        },
+        {
+          "centroid": [-1.474761281, -25.875, 15.109912447],
+          "normal": [-0.049158709, -0.8625, 0.503663748],
+          "neighbors": [66, 69, 79, 77, 61, 71]
+        },
+        {
+          "centroid": [-8.303762193, -26.625, -11.052461646],
+          "normal": [-0.276792073, -0.8875, -0.368415388],
+          "neighbors": [78, 70, 67, 72, 62, 77]
+        },
+        {
+          "centroid": [12.063269752, -27.375, 2.255415239],
+          "normal": [0.402108992, -0.9125, 0.075180508],
+          "neighbors": [79, 71, 68, 73, 78, 63]
+        },
+        {
+          "centroid": [-8.862680562, -28.125, 5.516998119],
+          "normal": [-0.295422685, -0.9375, 0.183899937],
+          "neighbors": [72, 79, 74, 69, 75, 64]
+        },
+        {
+          "centroid": [2.18935619, -28.875, -7.838436992],
+          "normal": [0.07297854, -0.9625, -0.261281233],
+          "neighbors": [73, 75, 79, 70, 76, 77]
+        },
+        {
+          "centroid": [2.138385889, -29.625, 4.217425849],
+          "normal": [0.07127953, -0.9875, 0.140580862],
+          "neighbors": [76, 77, 74, 78, 71, 75]
+        }
+      ]
+    },
+    "plane": {
+      "flat": true,
+      "radius": 40,
+      "fov": 0.872664626,
+      "aspect": 1.777777778,
+      "cells": [
+        { "centroid": [-22.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [1, 10] },
+        { "centroid": [-17.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [0, 2, 11] },
+        { "centroid": [-12.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [1, 3, 12] },
+        { "centroid": [-7.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [2, 4, 13] },
+        { "centroid": [-2.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [3, 5, 14] },
+        { "centroid": [2.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [4, 6, 15] },
+        { "centroid": [7.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [5, 7, 16] },
+        { "centroid": [12.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [6, 8, 17] },
+        { "centroid": [17.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [7, 9, 18] },
+        { "centroid": [22.5, 0, -17.5], "normal": [0, 1, 0], "neighbors": [8, 19] },
+        { "centroid": [-22.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [11, 0, 20] },
+        { "centroid": [-17.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [10, 12, 1, 21] },
+        { "centroid": [-12.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [11, 13, 2, 22] },
+        { "centroid": [-7.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [12, 14, 3, 23] },
+        { "centroid": [-2.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [13, 15, 4, 24] },
+        { "centroid": [2.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [14, 16, 5, 25] },
+        { "centroid": [7.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [15, 17, 6, 26] },
+        { "centroid": [12.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [16, 18, 7, 27] },
+        { "centroid": [17.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [17, 19, 8, 28] },
+        { "centroid": [22.5, 0, -12.5], "normal": [0, 1, 0], "neighbors": [18, 9, 29] },
+        { "centroid": [-22.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [21, 10, 30] },
+        { "centroid": [-17.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [20, 22, 11, 31] },
+        { "centroid": [-12.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [21, 23, 12, 32] },
+        { "centroid": [-7.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [22, 24, 13, 33] },
+        { "centroid": [-2.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [23, 25, 14, 34] },
+        { "centroid": [2.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [24, 26, 15, 35] },
+        { "centroid": [7.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [25, 27, 16, 36] },
+        { "centroid": [12.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [26, 28, 17, 37] },
+        { "centroid": [17.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [27, 29, 18, 38] },
+        { "centroid": [22.5, 0, -7.5], "normal": [0, 1, 0], "neighbors": [28, 19, 39] },
+        { "centroid": [-22.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [31, 20, 40] },
+        { "centroid": [-17.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [30, 32, 21, 41] },
+        { "centroid": [-12.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [31, 33, 22, 42] },
+        { "centroid": [-7.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [32, 34, 23, 43] },
+        { "centroid": [-2.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [33, 35, 24, 44] },
+        { "centroid": [2.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [34, 36, 25, 45] },
+        { "centroid": [7.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [35, 37, 26, 46] },
+        { "centroid": [12.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [36, 38, 27, 47] },
+        { "centroid": [17.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [37, 39, 28, 48] },
+        { "centroid": [22.5, 0, -2.5], "normal": [0, 1, 0], "neighbors": [38, 29, 49] },
+        { "centroid": [-22.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [41, 30, 50] },
+        { "centroid": [-17.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [40, 42, 31, 51] },
+        { "centroid": [-12.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [41, 43, 32, 52] },
+        { "centroid": [-7.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [42, 44, 33, 53] },
+        { "centroid": [-2.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [43, 45, 34, 54] },
+        { "centroid": [2.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [44, 46, 35, 55] },
+        { "centroid": [7.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [45, 47, 36, 56] },
+        { "centroid": [12.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [46, 48, 37, 57] },
+        { "centroid": [17.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [47, 49, 38, 58] },
+        { "centroid": [22.5, 0, 2.5], "normal": [0, 1, 0], "neighbors": [48, 39, 59] },
+        { "centroid": [-22.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [51, 40, 60] },
+        { "centroid": [-17.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [50, 52, 41, 61] },
+        { "centroid": [-12.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [51, 53, 42, 62] },
+        { "centroid": [-7.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [52, 54, 43, 63] },
+        { "centroid": [-2.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [53, 55, 44, 64] },
+        { "centroid": [2.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [54, 56, 45, 65] },
+        { "centroid": [7.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [55, 57, 46, 66] },
+        { "centroid": [12.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [56, 58, 47, 67] },
+        { "centroid": [17.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [57, 59, 48, 68] },
+        { "centroid": [22.5, 0, 7.5], "normal": [0, 1, 0], "neighbors": [58, 49, 69] },
+        { "centroid": [-22.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [61, 50, 70] },
+        { "centroid": [-17.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [60, 62, 51, 71] },
+        { "centroid": [-12.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [61, 63, 52, 72] },
+        { "centroid": [-7.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [62, 64, 53, 73] },
+        { "centroid": [-2.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [63, 65, 54, 74] },
+        { "centroid": [2.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [64, 66, 55, 75] },
+        { "centroid": [7.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [65, 67, 56, 76] },
+        { "centroid": [12.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [66, 68, 57, 77] },
+        { "centroid": [17.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [67, 69, 58, 78] },
+        { "centroid": [22.5, 0, 12.5], "normal": [0, 1, 0], "neighbors": [68, 59, 79] },
+        { "centroid": [-22.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [71, 60] },
+        { "centroid": [-17.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [70, 72, 61] },
+        { "centroid": [-12.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [71, 73, 62] },
+        { "centroid": [-7.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [72, 74, 63] },
+        { "centroid": [-2.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [73, 75, 64] },
+        { "centroid": [2.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [74, 76, 65] },
+        { "centroid": [7.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [75, 77, 66] },
+        { "centroid": [12.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [76, 78, 67] },
+        { "centroid": [17.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [77, 79, 68] },
+        { "centroid": [22.5, 0, 17.5], "normal": [0, 1, 0], "neighbors": [78, 69] }
+      ]
+    }
+  },
+  "framing": [
+    {
+      "arena": "ball",
+      "halfAngle": 0.436332313,
+      "spacing": 12.148948357,
+      "wideDistance": 97.960745542
+    },
+    { "arena": "plane", "halfAngle": 0.436332313, "spacing": 5, "wideDistance": 98.647318343 }
+  ],
+  "director": [
+    {
+      "name": "the map, then a play, held while play stays in the picture, then a contested place, then the map",
+      "arena": "ball",
+      "steps": [
+        {
+          "at": 0,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 97.960745542,
+            "orbit": 0.06
+          }
+        },
+        {
+          "at": 1000,
+          "previous": {
+            "version": 1,
+            "revision": 1,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 2,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 3000,
+          "previous": {
+            "version": 1,
+            "revision": 2,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 3,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 1,
+                "claims": 1,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 8999,
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 9000,
+          "shot": {
+            "kind": "contest",
+            "target": [1.265674106, -21.803571429, -16.984136978],
+            "from": [0.045746835, -0.788073625, -0.613878806],
+            "distance": 74.903823506,
+            "orbit": 0.03
+          }
+        },
+        {
+          "at": 16999,
+          "shot": {
+            "kind": "contest",
+            "target": [1.265674106, -21.803571429, -16.984136978],
+            "from": [0.045746835, -0.788073625, -0.613878806],
+            "distance": 74.903823506,
+            "orbit": 0.03
+          }
+        },
+        {
+          "at": 17000,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 97.960745542,
+            "orbit": 0.06
+          }
+        }
+      ]
+    },
+    {
+      "name": "a play elsewhere waits out the least hold; a void does not wait",
+      "arena": "ball",
+      "steps": [
+        {
+          "at": 0,
+          "previous": {
+            "version": 1,
+            "revision": 1,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 2,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 500,
+          "previous": {
+            "version": 1,
+            "revision": 3,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 1,
+                "claims": 1,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 4,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 7,
+                "claims": 7,
+                "voids": 0,
+                "sequence": 2,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 2499,
+          "shot": {
+            "kind": "play",
+            "target": [10.060383877, 23.0625, -13.685806878],
+            "from": [0.351239998, 0.805185225, -0.477815045],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 2500,
+          "shot": {
+            "kind": "play",
+            "target": [1.265674106, -21.803571429, -16.984136978],
+            "from": [0.045746835, -0.788073625, -0.613878806],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 3000,
+          "previous": {
+            "version": 1,
+            "revision": 4,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 7,
+                "claims": 7,
+                "voids": 0,
+                "sequence": 2,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 5,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 1,
+                "sequence": 2,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 7,
+                "claims": 7,
+                "voids": 0,
+                "sequence": 2,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "isVoid": true, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [-5.369087984, -0.375, 29.513255822],
+            "from": [-0.178969599, -0.0125, 0.983775194],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 4000,
+          "previous": {
+            "version": 1,
+            "revision": 5,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 1,
+                "sequence": 2,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 7,
+                "claims": 7,
+                "voids": 0,
+                "sequence": 2,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "isVoid": true, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 6,
+            "started": true,
+            "finished": true,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 4,
+                "claims": 4,
+                "voids": 1,
+                "sequence": 2,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 7,
+                "claims": 7,
+                "voids": 0,
+                "sequence": 2,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 2, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "isVoid": true, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [-5.369087984, -0.375, 29.513255822],
+            "from": [-0.178969599, -0.0125, 0.983775194],
+            "distance": 74.903823506,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 12000,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 97.960745542,
+            "orbit": 0.06
+          }
+        }
+      ]
+    },
+    {
+      "name": "a flat map is framed from the side the camera is on",
+      "arena": "plane",
+      "steps": [
+        {
+          "at": 0,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 98.647318343,
+            "orbit": 0.06
+          }
+        },
+        {
+          "at": 100,
+          "previous": {
+            "version": 1,
+            "revision": 1,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 2,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 2,
+                "claims": 2,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [-20, 0, -17.5],
+            "from": null,
+            "distance": 30.827286982,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 7000,
+          "previous": {
+            "version": 1,
+            "revision": 2,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 2,
+                "claims": 2,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 0,
+                "claims": 0,
+                "voids": 0,
+                "sequence": 0,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "next": {
+            "version": 1,
+            "revision": 3,
+            "started": true,
+            "finished": false,
+            "turn": 0,
+            "turnDeadline": 0,
+            "deadline": 0,
+            "startedAt": 0,
+            "finishedAt": null,
+            "hosted": true,
+            "play": 0,
+            "options": {
+              "mode": "territory",
+              "bordering": false,
+              "floodLimit": null,
+              "turnBased": true
+            },
+            "players": [
+              {
+                "id": "a",
+                "name": "Ada",
+                "score": 2,
+                "claims": 2,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              },
+              {
+                "id": "b",
+                "name": "Ben",
+                "score": 2,
+                "claims": 2,
+                "voids": 0,
+                "sequence": 1,
+                "cumulativeMs": 0
+              }
+            ],
+            "cells": [
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": true, "count": 1, "owner": 0 },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": true, "count": 1, "owner": 1 },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null },
+              { "revealed": false, "owner": null }
+            ]
+          },
+          "shot": {
+            "kind": "play",
+            "target": [-12.5, 0, -15],
+            "from": null,
+            "distance": 30.827286982,
+            "orbit": 0.02
+          }
+        },
+        {
+          "at": 14000,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 98.647318343,
+            "orbit": 0.06
+          }
+        },
+        {
+          "at": 30000,
+          "shot": {
+            "kind": "wide",
+            "target": [0, 0, 0],
+            "from": null,
+            "distance": 98.647318343,
+            "orbit": 0.06
+          }
+        }
+      ]
+    }
+  ],
+  "rig": [
+    {
+      "name": "at rest on the whole map, circling",
+      "arena": "ball",
+      "shots": [
+        { "kind": "wide", "target": [0, 0, 0], "distance": 97.960745542, "orbit": 0.06 },
+        {
+          "kind": "play",
+          "target": [0, 18, -24],
+          "from": [0, 0.6, -0.8],
+          "distance": 30,
+          "orbit": 0.02
+        }
+      ],
+      "moves": [
+        {
+          "shot": 0,
+          "dt": 0.016666667,
+          "times": 30,
+          "pose": {
+            "position": [60.483513893, 48.232349536, 60.097359947],
+            "target": [0, 0, 0],
+            "up": [-0.348155312, 0.87038828, -0.348155312]
+          },
+          "from": [0.617426027, 0.492364051, 0.613484101],
+          "distance": 97.960745542
+        }
+      ]
+    },
+    {
+      "name": "round the side to a play and back out",
+      "arena": "ball",
+      "shots": [
+        { "kind": "wide", "target": [0, 0, 0], "distance": 97.960745542, "orbit": 0.06 },
+        {
+          "kind": "play",
+          "target": [0, 18, -24],
+          "from": [0, 0.6, -0.8],
+          "distance": 30,
+          "orbit": 0.02
+        }
+      ],
+      "moves": [
+        {
+          "shot": 1,
+          "dt": 0.016666667,
+          "times": 20,
+          "pose": {
+            "position": [65.558565679, 68.568632346, 44.096296911],
+            "target": [0, 2.225169811, -2.966893082],
+            "up": [-0.460179976, 0.769221348, -0.443320321]
+          },
+          "from": [0.627524974, 0.635037987, 0.450487694],
+          "distance": 84.629090338
+        },
+        {
+          "shot": 1,
+          "dt": 0.1,
+          "times": 30,
+          "pose": {
+            "position": [0.726184259, 36.180410126, -49.039792632],
+            "target": [0, 17.701186786, -23.601582382],
+            "up": [-0.970875595, -0.179807732, -0.158334324]
+          },
+          "from": [0.023090014, 0.587571972, -0.8088424],
+          "distance": 30.595170919
+        },
+        {
+          "shot": 0,
+          "dt": 0.033333333,
+          "times": 45,
+          "pose": {
+            "position": [1.557387734, 48.97051151, -77.157950477],
+            "target": [0, 4.37135808, -5.82847744],
+            "up": [-0.971263065, -0.191698301, -0.141066724]
+          },
+          "from": [0.018509659, 0.53006396, -0.84775562],
+          "distance": 73.492381721
+        }
+      ]
+    },
+    {
+      "name": "a flat map keeps its tilt",
+      "arena": "plane",
+      "shots": [
+        { "kind": "wide", "target": [0, 0, 0], "distance": 98.647318343, "orbit": 0.06 },
+        { "kind": "play", "target": [15, 0, -10], "distance": 25, "orbit": 0.02 }
+      ],
+      "moves": [
+        {
+          "shot": 1,
+          "dt": 0.016666667,
+          "times": 40,
+          "pose": {
+            "position": [35.92718888, 60.80979811, 27.277085976],
+            "target": [5.11991467, 0, -3.413276447],
+            "up": [-0.576265524, 0.581680129, -0.57407863]
+          },
+          "from": [0.412091151, 0.813417622, 0.41052729],
+          "distance": 61.745373374
+        },
+        {
+          "shot": 0,
+          "dt": 0.016666667,
+          "times": 40,
+          "pose": {
+            "position": [32.756752038, 53.569465824, 23.181746118],
+            "target": [5.326255529, 0, -3.550837019],
+            "up": [-0.582564944, 0.581623799, -0.56774276]
+          },
+          "from": [0.416534938, 0.813457901, 0.405937051],
+          "distance": 60.590399026
+        }
+      ]
+    }
+  ],
+  "patterns": {
+    "tile": 24,
+    "tiles": 9,
+    "width": 216,
+    "height": 24,
+    "sum": 345640,
+    "picks": [
+      { "owner": 0, "x": 0, "y": 0, "value": 0 },
+      { "owner": 0, "x": 5, "y": 3, "value": 0 },
+      { "owner": 0, "x": 11, "y": 11, "value": 0 },
+      { "owner": 0, "x": 17, "y": 6, "value": 0 },
+      { "owner": 0, "x": 23, "y": 23, "value": 0 },
+      { "owner": 1, "x": 0, "y": 0, "value": 0 },
+      { "owner": 1, "x": 5, "y": 3, "value": 0 },
+      { "owner": 1, "x": 11, "y": 11, "value": 0 },
+      { "owner": 1, "x": 17, "y": 6, "value": 0 },
+      { "owner": 1, "x": 23, "y": 23, "value": 0 },
+      { "owner": 2, "x": 0, "y": 0, "value": 0 },
+      { "owner": 2, "x": 5, "y": 3, "value": 25 },
+      { "owner": 2, "x": 11, "y": 11, "value": 0 },
+      { "owner": 2, "x": 17, "y": 6, "value": 255 },
+      { "owner": 2, "x": 23, "y": 23, "value": 0 },
+      { "owner": 3, "x": 0, "y": 0, "value": 0 },
+      { "owner": 3, "x": 5, "y": 3, "value": 0 },
+      { "owner": 3, "x": 11, "y": 11, "value": 0 },
+      { "owner": 3, "x": 17, "y": 6, "value": 0 },
+      { "owner": 3, "x": 23, "y": 23, "value": 0 },
+      { "owner": 4, "x": 0, "y": 0, "value": 0 },
+      { "owner": 4, "x": 5, "y": 3, "value": 0 },
+      { "owner": 4, "x": 11, "y": 11, "value": 0 },
+      { "owner": 4, "x": 17, "y": 6, "value": 255 },
+      { "owner": 4, "x": 23, "y": 23, "value": 0 },
+      { "owner": 5, "x": 0, "y": 0, "value": 0 },
+      { "owner": 5, "x": 5, "y": 3, "value": 0 },
+      { "owner": 5, "x": 11, "y": 11, "value": 0 },
+      { "owner": 5, "x": 17, "y": 6, "value": 0 },
+      { "owner": 5, "x": 23, "y": 23, "value": 0 },
+      { "owner": 6, "x": 0, "y": 0, "value": 0 },
+      { "owner": 6, "x": 5, "y": 3, "value": 255 },
+      { "owner": 6, "x": 11, "y": 11, "value": 0 },
+      { "owner": 6, "x": 17, "y": 6, "value": 255 },
+      { "owner": 6, "x": 23, "y": 23, "value": 0 },
+      { "owner": 7, "x": 0, "y": 0, "value": 0 },
+      { "owner": 7, "x": 5, "y": 3, "value": 55 },
+      { "owner": 7, "x": 11, "y": 11, "value": 0 },
+      { "owner": 7, "x": 17, "y": 6, "value": 0 },
+      { "owner": 7, "x": 23, "y": 23, "value": 0 },
+      { "owner": 8, "x": 0, "y": 0, "value": 0 },
+      { "owner": 8, "x": 5, "y": 3, "value": 255 },
+      { "owner": 8, "x": 11, "y": 11, "value": 0 },
+      { "owner": 8, "x": 17, "y": 6, "value": 0 },
+      { "owner": 8, "x": 23, "y": 23, "value": 0 }
+    ]
+  },
+  "sweeps": [
+    {
+      "name": "one cell",
+      "opened": [0],
+      "origin": 0,
+      "cells": [
+        {
+          "centroid": [0, 0, 0],
+          "vertices": [
+            [-1, 0, -1],
+            [1, 0, -1],
+            [1, 0.5, 1],
+            [-1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [2, 0, 0],
+          "vertices": [
+            [1, 0, -1],
+            [3, 0, -1],
+            [3, 0.5, 1],
+            [1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [4, 0, 0],
+          "vertices": [
+            [3, 0, -1],
+            [5, 0, -1],
+            [5, 0.5, 1],
+            [3, 0, 1]
+          ]
+        },
+        {
+          "centroid": [40, 0, 30],
+          "vertices": [
+            [39, 0, 29],
+            [41, 0, 29],
+            [41, 0.5, 31],
+            [39, 0, 31]
+          ]
+        },
+        {
+          "centroid": [0, 0, 2],
+          "vertices": [
+            [-1, 0, 1],
+            [1, 0, 1],
+            [1, 0.5, 3],
+            [-1, 0, 3]
+          ]
+        }
+      ],
+      "position": [0, 0, 0],
+      "maxRadius": 3,
+      "durationMs": 80,
+      "finishes": [{ "cell": 0, "afterMs": 49.6 }]
+    },
+    {
+      "name": "a few cells around the one that was pressed",
+      "opened": [0, 1, 2, 4],
+      "origin": 1,
+      "cells": [
+        {
+          "centroid": [0, 0, 0],
+          "vertices": [
+            [-1, 0, -1],
+            [1, 0, -1],
+            [1, 0.5, 1],
+            [-1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [2, 0, 0],
+          "vertices": [
+            [1, 0, -1],
+            [3, 0, -1],
+            [3, 0.5, 1],
+            [1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [4, 0, 0],
+          "vertices": [
+            [3, 0, -1],
+            [5, 0, -1],
+            [5, 0.5, 1],
+            [3, 0, 1]
+          ]
+        },
+        {
+          "centroid": [40, 0, 30],
+          "vertices": [
+            [39, 0, 29],
+            [41, 0, 29],
+            [41, 0.5, 31],
+            [39, 0, 31]
+          ]
+        },
+        {
+          "centroid": [0, 0, 2],
+          "vertices": [
+            [-1, 0, 1],
+            [1, 0, 1],
+            [1, 0.5, 3],
+            [-1, 0, 3]
+          ]
+        }
+      ],
+      "position": [2, 0, 0],
+      "maxRadius": 5.742640687,
+      "durationMs": 80,
+      "finishes": [
+        { "cell": 0, "afterMs": 53.653289523 },
+        { "cell": 1, "afterMs": 30.496309997 },
+        { "cell": 2, "afterMs": 54.200556338 },
+        { "cell": 4, "afterMs": 68.703690003 }
+      ]
+    },
+    {
+      "name": "a far cell sets the reach and the time",
+      "opened": [0, 3],
+      "origin": 0,
+      "cells": [
+        {
+          "centroid": [0, 0, 0],
+          "vertices": [
+            [-1, 0, -1],
+            [1, 0, -1],
+            [1, 0.5, 1],
+            [-1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [2, 0, 0],
+          "vertices": [
+            [1, 0, -1],
+            [3, 0, -1],
+            [3, 0.5, 1],
+            [1, 0, 1]
+          ]
+        },
+        {
+          "centroid": [4, 0, 0],
+          "vertices": [
+            [3, 0, -1],
+            [5, 0, -1],
+            [5, 0.5, 1],
+            [3, 0, 1]
+          ]
+        },
+        {
+          "centroid": [40, 0, 30],
+          "vertices": [
+            [39, 0, 29],
+            [41, 0, 29],
+            [41, 0.5, 31],
+            [39, 0, 31]
+          ]
+        },
+        {
+          "centroid": [0, 0, 2],
+          "vertices": [
+            [-1, 0, 1],
+            [1, 0, 1],
+            [1, 0.5, 3],
+            [-1, 0, 3]
+          ]
+        }
+      ],
+      "position": [0, 0, 0],
+      "maxRadius": 52.902820934,
+      "durationMs": 529.028209343,
+      "finishes": [
+        { "cell": 0, "afterMs": 78.483385121 },
+        { "cell": 3, "afterMs": 529.028209343 }
+      ]
+    }
+  ],
+  "durations": [
+    { "ms": 0, "text": "00:00:00" },
+    { "ms": 999, "text": "00:00:00" },
+    { "ms": 61000, "text": "00:01:01" },
+    { "ms": 3599000, "text": "00:59:59" },
+    { "ms": 86400000, "text": "24:00:00" },
+    { "ms": -5, "text": "00:00:00" }
+  ]
+}

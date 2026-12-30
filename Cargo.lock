@@ -70,6 +70,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "avoidant-apple"
+version = "0.1.0"
+dependencies = [
+ "avoidant",
+ "serde_json",
+]
+
+[[package]]
 name = "avoidant-competitive"
 version = "0.1.0"
 dependencies = [

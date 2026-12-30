@@ -11,7 +11,7 @@ mod utils;
 use std::{cell::RefCell, rc::Rc};
 
 use js_sys::Array;
-pub use mapgen::MapShape;
+pub use mapgen::{MapShape, generate_map_data};
 pub use score::ScoreState;
 use serde::{Deserialize, Serialize};
 use svelte_store::Readable;

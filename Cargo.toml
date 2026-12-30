@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/game", "crates/competitive"]
+members = ["crates/game", "crates/competitive", "crates/apple"]
 default-members = ["crates/game"]
 
 [profile.release]

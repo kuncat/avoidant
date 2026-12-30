@@ -1,0 +1,14 @@
+[package]
+name = "avoidant-apple"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "C ABI over Avoidant's map generator for the Apple TV app"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+avoidant = { path = "../game", default-features = false }
+serde_json = { version = "1.0.151", features = ["float_roundtrip"] }

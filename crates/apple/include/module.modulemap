@@ -1,0 +1,4 @@
+module AvoidantEngineFFI {
+    header "avoidant.h"
+    export *
+}

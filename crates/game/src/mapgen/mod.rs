@@ -102,14 +102,22 @@ pub fn generate_map_data_js(options: Ts<GameOptions>) -> Result<Ts<MapData>, JsV
     let options = options
         .to_rust()
         .map_err(|error| JsValue::from_str(&error.to_string()))?;
+    generate_map_data(&options)
+        .map_err(|error| JsValue::from_str(&error))?
+        .into_ts()
+        .map_err(|error| JsValue::from_str(&error.to_string()))
+}
+
+/// Build map cells and the subdivided terrain triangle mesh: the same map in a browser and in
+/// a native app.
+pub fn generate_map_data(options: &GameOptions) -> Result<MapData, String> {
     let shape = options.shape.clone().unwrap_or_default();
     let spikiness = options.spikiness.unwrap_or(0.4).clamp(0.0, 1.0);
     let elev_min = options.elevation_min.unwrap_or(-0.4);
     let elev_max = options.elevation_max.unwrap_or(0.4);
     let subdivisions = options.terrain_subdivisions.unwrap_or(4).clamp(1, 16);
 
-    let generated = generate_map(options.num_cells as usize, options.rng_seed, &shape)
-        .map_err(|err| JsValue::from_str(&err))?;
+    let generated = generate_map(options.num_cells as usize, options.rng_seed, &shape)?;
 
     // Map cells retain the undisplaced surface geometry.
     let mesh_cells: Vec<MeshCell> = generated
@@ -131,14 +139,12 @@ pub fn generate_map_data_js(options: Ts<GameOptions>) -> Result<Ts<MapData>, JsV
         matches!(shape, MapShape::Flat { .. }),
     );
 
-    MapData {
+    Ok(MapData {
         cells: generated.cells,
         terrain,
         surface_area: generated.surface_area,
         bounds_radius: generated.bounds_radius,
-    }
-    .into_ts()
-    .map_err(|error| JsValue::from_str(&error.to_string()))
+    })
 }
 
 pub(crate) fn generate_map(
