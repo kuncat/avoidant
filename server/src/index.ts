@@ -1,3 +1,6 @@
+import { gameSpeech, type SpeechService } from "../../../kuncat.com/speech/service";
+import { commentaryAllowed } from "./speech";
+import { inputBody } from "../../../kuncat.com/multiplayer/room/body";
 import { directory, openGames, publish, metric } from "../../../kuncat.com/multiplayer/server";
 import { authorizePlayer, type GameAccess } from "../../../kuncat.com/multiplayer/room/access";
 /** Released: any account joins; hosting needs the Games subscription. */
@@ -14,9 +17,10 @@ import catalog from "./catalog.json";
 import { rules, type Result, type Snapshot } from "./rules";
 
 interface Env extends HistoryEnv {
+  SPEECH?: SpeechService;
   MATCHES: DurableObjectNamespace<MatchRoom>;
   INVITATIONS?: {
-    registerTV(session: string, claim: string, expires: number): Promise<{url: string}>;
+    registerTV(session: string, claim: string, expires: number): Promise<{ url: string }>;
     retire(session: string): Promise<void>;
     register(
       session: string,
@@ -101,23 +105,25 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const started = Date.now();
     const origin = request.headers.get("Origin") ?? "";
-    if (!env.PACKAGED_TV_ORIGINS) return json({ error: "PACKAGED_TV_ORIGINS is not configured" }, 503);
+    if (!env.PACKAGED_TV_ORIGINS)
+      return json({ error: "PACKAGED_TV_ORIGINS is not configured" }, 503);
     // A packaged TV app is a local file: its engine sends `null`, its file address, or no
     // Origin at all, by request kind. Only capability-authenticated display endpoints (and
     // initial pairing) accept these; account/player APIs do not.
     const displayPath = new URL(request.url).pathname;
-    const packagedDisplay = (origin === "" || env.PACKAGED_TV_ORIGINS.split(",").includes(origin)) && (
-      displayPath === "/pair" ||
-      /^\/tv(?:\/[a-f0-9-]{36})?$/.test(displayPath) ||
-      /^\/matches\/[a-f0-9-]{36}\/(watch|socket)$/.test(displayPath)
-    );
+    const packagedDisplay =
+      (origin === "" || env.PACKAGED_TV_ORIGINS.split(",").includes(origin)) &&
+      (displayPath === "/pair" ||
+        /^\/tv(?:\/[a-f0-9-]{36})?$/.test(displayPath) ||
+        /^\/matches\/[a-f0-9-]{36}\/(watch|socket|speech)$/.test(displayPath));
     // A signed-in TV hosts with its device credential, which the account service verifies. Its
     // engine first asks without one (a preflight), then sends `null` or no Origin.
     const tvCredential = (request.headers.get("Authorization") ?? "").startsWith("TV ");
     const packagedHost =
       ["", "null"].includes(origin) &&
       env.PACKAGED_TV_ORIGINS.split(",").includes("null") &&
-      (displayPath === "/matches" || /^\/matches\/[a-f0-9-]{36}\/connect$/.test(displayPath)) &&
+      (displayPath === "/matches" ||
+        /^\/matches\/[a-f0-9-]{36}\/(connect|speech)$/.test(displayPath)) &&
       (request.method === "OPTIONS" || (request.method === "POST" && tvCredential));
     if (!packagedDisplay && !packagedHost && !env.ALLOWED_ORIGINS.split(",").includes(origin))
       return json({ error: "Origin not allowed" }, 403);
@@ -129,34 +135,53 @@ export default {
     };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const reply = (data: unknown, status = 200) => {
-      metric("avoidant", "request.duration_ms", Date.now() - started, `${Math.floor(status / 100)}xx`);
+      metric(
+        "avoidant",
+        "request.duration_ms",
+        Date.now() - started,
+        `${Math.floor(status / 100)}xx`,
+      );
       return Response.json(data, { status, headers: { ...cors, "Cache-Control": "no-store" } });
     };
     let response: Response;
     try {
       const url = new URL(request.url);
       if (url.pathname === "/open-games" && request.method === "GET") {
-        const quota = await env.MATCHES.get(env.MATCHES.idFromName(`discovery:${request.headers.get("CF-Connecting-IP") ?? origin}`)).fetch(new Request("https://internal/discovery-quota"));
+        const quota = await env.MATCHES.get(
+          env.MATCHES.idFromName(`discovery:${request.headers.get("CF-Connecting-IP") ?? origin}`),
+        ).fetch(new Request("https://internal/discovery-quota"));
         if (!quota.ok) return reply({ error: "Try again later" }, 429);
         const started = Date.now();
-        const games = await openGames(env.MATCHES.get(env.MATCHES.idFromName("public-directory")), id => env.MATCHES.get(env.MATCHES.idFromName(id)));
+        const games = await openGames(
+          env.MATCHES.get(env.MATCHES.idFromName("public-directory")),
+          (id) => env.MATCHES.get(env.MATCHES.idFromName(id)),
+        );
         metric("avoidant", "discovery.duration_ms", Date.now() - started);
         metric("avoidant", "discovery.results", games.length);
         return reply({ games });
       }
       if (url.pathname === "/pair" && request.method === "POST") {
-        const quota = await env.MATCHES.get(env.MATCHES.idFromName(`watch-quota:${request.headers.get("CF-Connecting-IP") ?? origin}`))
-          .fetch(new Request("https://internal/quota", { method: "POST" }));
+        const quota = await env.MATCHES.get(
+          env.MATCHES.idFromName(
+            `watch-quota:${request.headers.get("CF-Connecting-IP") ?? origin}`,
+          ),
+        ).fetch(new Request("https://internal/quota", { method: "POST" }));
         if (!quota.ok) return reply({ error: "Too many sharing code attempts" }, 429);
         const raw = await boundedBody(request, 1024);
         if (raw === null) return reply({ error: "Request too large" }, 413);
         const input = JSON.parse(raw || "{}");
-        if (typeof input.code !== "string" || (!/^[A-Z]{4,32}$/.test(input.code) && !uuid.test(input.code)))
+        if (
+          typeof input.code !== "string" ||
+          (!/^[A-Z]{4,32}$/.test(input.code) && !uuid.test(input.code))
+        )
           return reply({ error: "Invalid sharing code" }, 400);
-        const resolved = uuid.test(input.code) ? { session: input.code } : await env.INVITATIONS?.resolve(input.code);
+        const resolved = uuid.test(input.code)
+          ? { session: input.code }
+          : await env.INVITATIONS?.resolve(input.code);
         if (!resolved) return reply({ error: "Game not found or expired" }, 404);
-        const granted = await env.MATCHES.get(env.MATCHES.idFromName(resolved.session))
-          .fetch(new Request("https://internal/display-share", { method: "POST" }));
+        const granted = await env.MATCHES.get(env.MATCHES.idFromName(resolved.session)).fetch(
+          new Request("https://internal/display-share", { method: "POST" }),
+        );
         return reply(await granted.json(), granted.status);
       }
       const tv = /^\/tv\/([a-f0-9-]{36})$/.exec(url.pathname);
@@ -164,31 +189,50 @@ export default {
       // own sharing code, so the game keeps one code and needs no host action.
       const attach = /^\/tv\/([a-f0-9-]{36})\/attach$/.exec(url.pathname);
       if (attach && request.method === "POST") {
-        const quota = await env.MATCHES.get(env.MATCHES.idFromName(`watch-quota:${request.headers.get("CF-Connecting-IP") ?? origin}`))
-          .fetch(new Request("https://internal/quota", { method: "POST" }));
+        const quota = await env.MATCHES.get(
+          env.MATCHES.idFromName(
+            `watch-quota:${request.headers.get("CF-Connecting-IP") ?? origin}`,
+          ),
+        ).fetch(new Request("https://internal/quota", { method: "POST" }));
         if (!quota.ok) return reply({ error: "Too many sharing code attempts" }, 429);
         const raw = await boundedBody(request, 1024);
         if (raw === null) return reply({ error: "Request too large" }, 413);
         const input = JSON.parse(raw || "{}");
-        if (!uuid.test(attach[1]) || typeof input.claim !== "string" || !uuid.test(input.claim) ||
-          typeof input.code !== "string" || (!/^[A-Z]{4,32}$/.test(input.code) && !uuid.test(input.code)))
+        if (
+          !uuid.test(attach[1]) ||
+          typeof input.claim !== "string" ||
+          !uuid.test(input.claim) ||
+          typeof input.code !== "string" ||
+          (!/^[A-Z]{4,32}$/.test(input.code) && !uuid.test(input.code))
+        )
           return reply({ error: "Invalid TV pairing" }, 400);
         const pair = env.MATCHES.get(env.MATCHES.idFromName(`tv:${attach[1]}`));
-        const valid = await pair.fetch(new Request("https://internal/tv-validate", {
-          method: "POST", body: JSON.stringify({ claim: input.claim }),
-        }));
+        const valid = await pair.fetch(
+          new Request("https://internal/tv-validate", {
+            method: "POST",
+            body: JSON.stringify({ claim: input.claim }),
+          }),
+        );
         if (!valid.ok) return reply({ error: "TV pairing expired or already used" }, 409);
-        const resolved = uuid.test(input.code) ? { session: input.code } : await env.INVITATIONS?.resolve(input.code);
+        const resolved = uuid.test(input.code)
+          ? { session: input.code }
+          : await env.INVITATIONS?.resolve(input.code);
         if (!resolved) return reply({ error: "Game not found or expired" }, 404);
-        const granted = await env.MATCHES.get(env.MATCHES.idFromName(resolved.session))
-          .fetch(new Request("https://internal/display-share", { method: "POST" }));
+        const granted = await env.MATCHES.get(env.MATCHES.idFromName(resolved.session)).fetch(
+          new Request("https://internal/display-share", { method: "POST" }),
+        );
         if (!granted.ok) return reply(await granted.json(), granted.status);
         const display = (await granted.json()) as { id: string; capability: string };
         const invitation = await env.INVITATIONS?.register(display.id).catch(() => undefined);
-        const attached = await pair.fetch(new Request("https://internal/tv-attach", {
-          method: "POST",
-          body: JSON.stringify({ claim: input.claim, display: { ...display, invitationUrl: invitation?.url } }),
-        }));
+        const attached = await pair.fetch(
+          new Request("https://internal/tv-attach", {
+            method: "POST",
+            body: JSON.stringify({
+              claim: input.claim,
+              display: { ...display, invitationUrl: invitation?.url },
+            }),
+          }),
+        );
         if (!attached.ok) return reply({ error: "TV pairing expired or already used" }, 409);
         return reply({ ok: true, id: display.id });
       }
@@ -201,7 +245,7 @@ export default {
         const paired = await env.MATCHES.get(env.MATCHES.idFromName(`tv:${id}`)).fetch(
           new Request("https://internal/tv-create", { method: "POST" }),
         );
-        const pair = await paired.json() as TVPair;
+        const pair = (await paired.json()) as TVPair;
         if (!paired.ok) return reply(pair, paired.status);
         const invitation = await env.INVITATIONS?.registerTV(id, pair.claim, pair.expires);
         return reply({ id, ...pair, invitationUrl: invitation?.url }, paired.status);
@@ -216,7 +260,7 @@ export default {
       }
       const historyPath =
         /^\/history\/([a-f0-9-]{36})\/(replay|initial|engines\/([a-f0-9]{64}))$/.exec(url.pathname);
-      const match = /^\/matches\/([^/]+)(?:\/(connect|socket|watch))?$/.exec(url.pathname);
+      const match = /^\/matches\/([^/]+)(?:\/(connect|socket|watch|speech))?$/.exec(url.pathname);
       if (match && match[2] === "connect" && /^[A-Za-z]{4,32}$/.test(match[1])) {
         const resolved = await env.INVITATIONS?.resolve(match[1].toUpperCase());
         if (!resolved) return reply({ error: "Invitation not found" }, 404);
@@ -225,6 +269,41 @@ export default {
       if (match && uuid.test(match[1]) && match[2] === "socket" && request.method === "GET") {
         // The room consumes a short-lived single-use ticket; never put bearer tokens in URLs.
         return await env.MATCHES.get(env.MATCHES.idFromName(match[1])).fetch(request);
+      }
+      if (match && uuid.test(match[1]) && match[2] === "speech" && request.method === "POST") {
+        const input = await inputBody(request);
+        const authorization = request.headers.get("Authorization") ?? "";
+        let actor: string | undefined;
+        if (!authorization.startsWith("Spectator ")) {
+          const access = await authorizePlayer(
+            request,
+            packagedHost ? { ...env, ALLOWED_ORIGINS: `${env.ALLOWED_ORIGINS},null` } : env,
+            "host",
+            Date.now(),
+            AVOIDANT_ACCESS,
+          );
+          if (!("account" in access)) return reply({ error: access.error }, access.status);
+          actor = access.account.id;
+        }
+        const granted = await env.MATCHES.get(env.MATCHES.idFromName(match[1])).fetch(
+          new Request("https://internal/speech", {
+            method: "POST",
+            headers: { Authorization: authorization },
+            body: JSON.stringify({ actor, input }),
+          }),
+        );
+        if (!granted.ok) return reply(await granted.json(), granted.status);
+        // Reuse the discovery request quota, separately keyed so speech cannot block play.
+        const quota = await env.MATCHES.get(env.MATCHES.idFromName(`speech:${match[1]}`)).fetch(
+          new Request("https://internal/discovery-quota"),
+        );
+        if (!quota.ok) return reply({ error: "Speech request quota reached" }, 429);
+        const audio = await gameSpeech(env.SPEECH, {
+          game: "avoidant",
+          text: input.text as string,
+          locale: input.locale as string,
+        });
+        return reply(await audio.json(), audio.status);
       }
       if (match && uuid.test(match[1]) && match[2] === "watch" && request.method === "POST") {
         const watched = await env.MATCHES.get(env.MATCHES.idFromName(match[1])).fetch(
@@ -287,10 +366,7 @@ export default {
           return reply({ error: "History unavailable" }, 503);
         }
       }
-      if (
-        url.pathname === "/matches" &&
-        !account.capabilities.includes("games:host")
-      )
+      if (url.pathname === "/matches" && !account.capabilities.includes("games:host"))
         return reply({ error: "Games subscription required to host" }, 403);
       const quota = await env.MATCHES.get(env.MATCHES.idFromName(`quota:${account.id}`)).fetch(
         new Request("https://internal/quota", { method: "POST" }),
@@ -371,9 +447,23 @@ export default {
             if (!attached.ok)
               return reply({ error: "TV pairing expired or already used; try again" }, 409);
           }
-          const listed = input.public === true && await publish(env.MATCHES.get(env.MATCHES.idFromName("public-directory")), id, Date.now() + 600000);
-          metric("avoidant", "room.created", 1, listed ? "public" : input.public === true ? "unlisted" : "private");
-          response = reply({ id, listed, code: invitation?.code, invitationUrl: invitation?.url }, 201);
+          const listed =
+            input.public === true &&
+            (await publish(
+              env.MATCHES.get(env.MATCHES.idFromName("public-directory")),
+              id,
+              Date.now() + 600000,
+            ));
+          metric(
+            "avoidant",
+            "room.created",
+            1,
+            listed ? "public" : input.public === true ? "unlisted" : "private",
+          );
+          response = reply(
+            { id, listed, code: invitation?.code, invitationUrl: invitation?.url },
+            201,
+          );
         }
       } else {
         const raw = await boundedBody(request, 2048);
@@ -384,6 +474,7 @@ export default {
           (typeof input.name !== "string" ||
             !input.name.trim() ||
             [...input.name.trim()].length > 32 ||
+            // eslint-disable-next-line no-control-regex -- Player names must exclude control characters.
             /[\u0000-\u001f\u007f-\u009f]/u.test(input.name))
         )
           return reply({ error: "Invalid player name" }, 400);
@@ -464,7 +555,8 @@ export class MatchRoom extends DurableObject<Env> {
       metric("avoidant", "lobby.wait_ms", Date.now() - saved.created);
       metric("avoidant", "room.started");
     }
-    if (!this.saved?.snapshot.finished && saved.snapshot.finished) metric("avoidant", "room.finished");
+    if (!this.saved?.snapshot.finished && saved.snapshot.finished)
+      metric("avoidant", "room.finished");
     this.saved = saved;
     const s = result.snapshot;
     const alarm = s.finished
@@ -631,7 +723,8 @@ export class MatchRoom extends DurableObject<Env> {
           quota.start = now;
           quota.count = 0;
         }
-        if (++quota.count > (url.pathname === "/discovery-quota" ? 600 : 60)) return json({ error: "Rate limit" }, 429);
+        if (++quota.count > (url.pathname === "/discovery-quota" ? 600 : 60))
+          return json({ error: "Rate limit" }, 429);
         await this.ctx.storage.put("quota", quota);
         await this.ctx.storage.setAlarm(quota.start + 3600_000);
         return json({ ok: true });
@@ -723,20 +816,62 @@ export class MatchRoom extends DurableObject<Env> {
         return json({ capability: this.saved.spectator });
       }
       if (!this.saved) return json({ error: "Match not found" }, 404);
+      if (url.pathname === "/speech") {
+        const { actor, input } = (await request.json()) as {
+          actor?: string;
+          input: { text: string; locale: string };
+        };
+        const auth = request.headers.get("Authorization") ?? "";
+        const capability = auth.startsWith("Spectator ") ? auth.slice(10) : "";
+        const display =
+          capability &&
+          (capability === this.saved.spectator ||
+            this.saved.displays?.some(
+              (d) => d.capability === capability && d.expires > Date.now(),
+            ));
+        if (!display && (!actor || this.saved.host !== `host:${actor}`))
+          return json({ error: "Host or display authorization required" }, 401);
+        if (
+          this.saved.archived ||
+          !this.saved.snapshot.started ||
+          !input ||
+          !commentaryAllowed(input, this.saved.snapshot.players, this.saved.snapshot.cells.length)
+        )
+          return json({ error: "Invalid commentary" }, 400);
+        return json({ ok: true });
+      }
       if (url.pathname === "/discovery") {
         const s = this.saved;
-        if (!s.public || s.snapshot.started || s.snapshot.finished || s.snapshot.players.length >= 8 || Date.now() >= s.created + 600000)
+        if (
+          !s.public ||
+          s.snapshot.started ||
+          s.snapshot.finished ||
+          s.snapshot.players.length >= 8 ||
+          Date.now() >= s.created + 600000
+        )
           return json({ error: "Unavailable" }, 410);
-        return json({ id: s.id, game: "avoidant", options: { ...s.snapshot.options, map: s.map },
-          players: s.snapshot.players.length, capacity: 8, created: s.created, expires: s.created + 600000 });
+        return json({
+          id: s.id,
+          game: "avoidant",
+          options: { ...s.snapshot.options, map: s.map },
+          players: s.snapshot.players.length,
+          capacity: 8,
+          created: s.created,
+          expires: s.created + 600000,
+        });
       }
       if (url.pathname === "/display-share") {
-        if (this.saved.snapshot.finished || this.saved.archived) return json({ error: "Game finished" }, 410);
-        const displays = (this.saved.displays ?? []).filter(d => d.expires > Date.now());
+        if (this.saved.snapshot.finished || this.saved.archived)
+          return json({ error: "Game finished" }, 410);
+        const displays = (this.saved.displays ?? []).filter((d) => d.expires > Date.now());
         if (displays.length >= 128) {
-          const active = new Set(this.ctx.getWebSockets().filter(ws => ws.readyState === 1)
-            .map(ws => (ws.deserializeAttachment() as Attachment).actor));
-          const idle = displays.findIndex(d => !active.has(`display:${d.capability}`));
+          const active = new Set(
+            this.ctx
+              .getWebSockets()
+              .filter((ws) => ws.readyState === 1)
+              .map((ws) => (ws.deserializeAttachment() as Attachment).actor),
+          );
+          const idle = displays.findIndex((d) => !active.has(`display:${d.capability}`));
           if (idle < 0) return json({ error: "Display limit reached" }, 429);
           displays.splice(idle, 1);
         }
@@ -749,15 +884,23 @@ export class MatchRoom extends DurableObject<Env> {
       if (url.pathname === "/watch") {
         const auth = request.headers.get("Authorization") ?? "";
         const capability = auth.startsWith("Spectator ") ? auth.slice(10) : "";
-        if (!capability || (capability !== this.saved.spectator &&
-          !this.saved.displays?.some(d => d.capability === capability && d.expires > Date.now())))
+        if (
+          !capability ||
+          (capability !== this.saved.spectator &&
+            !this.saved.displays?.some(
+              (d) => d.capability === capability && d.expires > Date.now(),
+            ))
+        )
           return json({ error: "Invalid display capability" }, 401);
-        const otherDisplays = this.ctx.getWebSockets().filter(ws => {
+        const otherDisplays = this.ctx.getWebSockets().filter((ws) => {
           const peer = ws.deserializeAttachment() as Attachment;
           return ws.readyState === 1 && peer.readOnly && peer.actor !== `display:${capability}`;
         });
-        if (otherDisplays.length >= 4) return json({ error: "Four TVs are already watching this game" }, 429);
-        const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({ prefix: "ticket:" });
+        if (otherDisplays.length >= 4)
+          return json({ error: "Four TVs are already watching this game" }, 429);
+        const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({
+          prefix: "ticket:",
+        });
         let pending = 0;
         for (const [key, value] of tickets) {
           if (value.expires < Date.now()) await this.ctx.storage.delete(key);
@@ -796,12 +939,15 @@ export class MatchRoom extends DurableObject<Env> {
           if (result.error) return json({ error: result.error }, 409);
         }
         const ticket = crypto.randomUUID();
-        const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({ prefix: "ticket:" });
+        const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({
+          prefix: "ticket:",
+        });
         // Bounded transient tickets, including reconnects that never upgraded.
         for (const [key, value] of tickets)
           if ((value as { expires: number }).expires < Date.now())
             await this.ctx.storage.delete(key);
-        if ([...tickets.values()].filter(t => !t.readOnly && t.expires > Date.now()).length >= 32) return json({ error: "Too many pending connections" }, 429);
+        if ([...tickets.values()].filter((t) => !t.readOnly && t.expires > Date.now()).length >= 32)
+          return json({ error: "Too many pending connections" }, 429);
         await this.ctx.storage.put(`ticket:${ticket}`, {
           actor,
           authExpires,
@@ -831,18 +977,20 @@ export class MatchRoom extends DurableObject<Env> {
         }>(`ticket:${ticket}`);
         await this.ctx.storage.delete(`ticket:${ticket}`);
         if (!entry || entry.expires < Date.now()) return json({ error: "Ticket expired" }, 401);
-        const sockets = this.ctx.getWebSockets().filter(ws => ws.readyState === 1);
-        const others = sockets.filter(ws => {
+        const sockets = this.ctx.getWebSockets().filter((ws) => ws.readyState === 1);
+        const others = sockets.filter((ws) => {
           const peer = ws.deserializeAttachment() as Attachment;
           return !entry.readOnly || !peer.readOnly || peer.actor !== entry.actor;
         });
-        if (entry.readOnly && others.filter(ws => (ws.deserializeAttachment() as Attachment).readOnly).length >= 4)
+        if (
+          entry.readOnly &&
+          others.filter((ws) => (ws.deserializeAttachment() as Attachment).readOnly).length >= 4
+        )
           return json({ error: "Four TVs are already watching this game" }, 429);
         for (const ws of sockets) {
           if (!others.includes(ws)) ws.close(1000, "Reconnected");
         }
-        if (others.length >= 16)
-          return json({ error: "Room connection limit" }, 429);
+        if (others.length >= 16) return json({ error: "Room connection limit" }, 429);
         const pair = new WebSocketPair();
         this.ctx.acceptWebSocket(pair[1]);
         pair[1].serializeAttachment({
@@ -924,7 +1072,10 @@ export class MatchRoom extends DurableObject<Env> {
     ws.close(code, reason);
   }
   async alarm() {
-    if (await this.ctx.storage.get("directory")) { await directory(this.ctx.storage, new Request("https://internal/directory")); return; }
+    if (await this.ctx.storage.get("directory")) {
+      await directory(this.ctx.storage, new Request("https://internal/directory"));
+      return;
+    }
     await this.ctx.blockConcurrencyWhile(async () => {
       if (!this.saved || this.saved.snapshot.finished || !this.saved.snapshot.started) {
         if (this.saved?.snapshot.finished) {

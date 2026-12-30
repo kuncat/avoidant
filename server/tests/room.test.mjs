@@ -16,6 +16,7 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
   const key = persist ?? Symbol();
   if (!databases.has(key)) databases.set(key, database());
   const pg = databases.get(key);
+  let speechCalls = 0;
   const mf = new Miniflare({
     modules: [
       { type: "ESModule", path: resolve("dist/index.js") },
@@ -33,6 +34,14 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
       ALLOWED_ORIGINS: "https://games.example",
       PACKAGED_TV_ORIGINS: "null,file://tv.example",
       ACCOUNT_API: "https://accounts.example",
+    },
+    serviceBindings: {
+      SPEECH: async (request) => {
+        speechCalls++;
+        const input = await request.json();
+        assert.equal(input.game, "avoidant");
+        return Response.json({ key: "a".repeat(64), contentType: "audio/mpeg", audio: "//uQAA==" });
+      },
     },
     outboundService: async (request) => {
       if (new URL(request.url).pathname === "/sql") return (await pg).fetch(request);
@@ -64,6 +73,7 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
       databases.delete(key);
     }
   };
+  mf.speechCalls = () => speechCalls;
   return mf;
 }
 const TV_CREDENTIAL = `TV ABCDEFGH.${"0a".repeat(32)}`;
@@ -236,25 +246,55 @@ test("a packaged TV app is admitted on display routes whatever Origin its engine
   // capabilities (pairing claim, viewer and spectator tokens), never by Origin.
   const mf = runtime();
   try {
-    const created = await post(mf, "/matches", { map: "small", mode: "territory", bordering: false, turnBased: false, floodLimit: 3 });
+    const created = await post(mf, "/matches", {
+      map: "small",
+      mode: "territory",
+      bordering: false,
+      turnBased: false,
+      floodLimit: 3,
+    });
     const { id } = await created.json();
     for (const origin of [undefined, "null", "file://tv.example"]) {
-      const from = (extra = {}) => ({ ...(origin === undefined ? {} : { Origin: origin }), ...extra });
-      const paired = await mf.dispatchFetch("https://game.example/tv", { method: "POST", headers: from() });
+      const from = (extra = {}) => ({
+        ...(origin === undefined ? {} : { Origin: origin }),
+        ...extra,
+      });
+      const paired = await mf.dispatchFetch("https://game.example/tv", {
+        method: "POST",
+        headers: from(),
+      });
       assert.equal(paired.status, 201, `pair from ${origin}`);
       const pair = await paired.json();
-      const polled = await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, { headers: from({ Authorization: `TV ${pair.viewer}` }) });
+      const polled = await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
+        headers: from({ Authorization: `TV ${pair.viewer}` }),
+      });
       assert.equal(polled.status, 200, `poll from ${origin}`);
       // A reply to a request that named an origin names it back; one that named none does not.
-      assert.equal(polled.headers.get("Access-Control-Allow-Origin"), origin ?? null, `CORS for ${origin}`);
+      assert.equal(
+        polled.headers.get("Access-Control-Allow-Origin"),
+        origin ?? null,
+        `CORS for ${origin}`,
+      );
       const attached = await mf.dispatchFetch(`https://game.example/tv/${pair.id}/attach`, {
-        method: "POST", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify({ claim: pair.claim, code: id }),
+        method: "POST",
+        headers: { ...headers(), "Content-Type": "application/json" },
+        body: JSON.stringify({ claim: pair.claim, code: id }),
       });
       assert.equal(attached.status, 200);
-      const { display } = await (await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, { headers: from({ Authorization: `TV ${pair.viewer}` }) })).json();
-      const watched = await mf.dispatchFetch(`https://game.example/matches/${id}/watch`, { method: "POST", headers: from({ Authorization: `Spectator ${display.capability}` }) });
+      const { display } = await (
+        await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
+          headers: from({ Authorization: `TV ${pair.viewer}` }),
+        })
+      ).json();
+      const watched = await mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
+        method: "POST",
+        headers: from({ Authorization: `Spectator ${display.capability}` }),
+      });
       assert.equal(watched.status, 200, `watch from ${origin}`);
-      const socket = await mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${(await watched.json()).ticket}`, { headers: from({ Upgrade: "websocket" }) });
+      const socket = await mf.dispatchFetch(
+        `https://game.example/matches/${id}/socket?ticket=${(await watched.json()).ticket}`,
+        { headers: from({ Upgrade: "websocket" }) },
+      );
       assert.equal(socket.status, 101, `socket from ${origin}`);
       socket.webSocket.accept();
       socket.webSocket.close();
@@ -270,16 +310,26 @@ test("account and player routes stay closed to a packaged app and to a missing O
     for (const origin of [undefined, "null", "file://tv.example", "file://other.example"]) {
       const from = origin === undefined ? {} : { Origin: origin };
       const create = await mf.dispatchFetch("https://game.example/matches", {
-        method: "POST", headers: { ...from, Authorization: "Bearer a", "Content-Type": "application/json" }, body: "{}",
+        method: "POST",
+        headers: { ...from, Authorization: "Bearer a", "Content-Type": "application/json" },
+        body: "{}",
       });
       assert.equal(create.status, 403, `create from ${origin}`);
-      const attach = await mf.dispatchFetch(`https://game.example/tv/${crypto.randomUUID()}/attach`, {
-        method: "POST", headers: { ...from, "Content-Type": "application/json" }, body: "{}",
-      });
+      const attach = await mf.dispatchFetch(
+        `https://game.example/tv/${crypto.randomUUID()}/attach`,
+        {
+          method: "POST",
+          headers: { ...from, "Content-Type": "application/json" },
+          body: "{}",
+        },
+      );
       assert.equal(attach.status, 403, `attach from ${origin}`);
     }
     // An unlisted file address is no TV.
-    const stranger = await mf.dispatchFetch("https://game.example/tv", { method: "POST", headers: { Origin: "file://other.example" } });
+    const stranger = await mf.dispatchFetch("https://game.example/tv", {
+      method: "POST",
+      headers: { Origin: "file://other.example" },
+    });
     assert.equal(stranger.status, 403);
   } finally {
     await mf.dispose();
@@ -533,25 +583,46 @@ test("completed times survive restart in private history", async () => {
 test("a phone sends a game it is already in to a waiting TV with the sharing code", async () => {
   const mf = runtime();
   try {
-    const created = await post(mf, "/matches", { map: "small", mode: "territory", bordering: false, turnBased: false, floodLimit: 3 });
-    const { id } = await created.json();
-    const pair = await (await mf.dispatchFetch("https://game.example/tv", { method: "POST", headers: { Origin: "null" } })).json();
-    const attach = (body) => mf.dispatchFetch(`https://game.example/tv/${pair.id}/attach`, {
-      method: "POST", headers: { Origin: "https://games.example", "Content-Type": "application/json" }, body: JSON.stringify(body),
+    const created = await post(mf, "/matches", {
+      map: "small",
+      mode: "territory",
+      bordering: false,
+      turnBased: false,
+      floodLimit: 3,
     });
+    const { id } = await created.json();
+    const pair = await (
+      await mf.dispatchFetch("https://game.example/tv", {
+        method: "POST",
+        headers: { Origin: "null" },
+      })
+    ).json();
+    const attach = (body) =>
+      mf.dispatchFetch(`https://game.example/tv/${pair.id}/attach`, {
+        method: "POST",
+        headers: { Origin: "https://games.example", "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
     assert.equal((await attach({ claim: crypto.randomUUID(), code: id })).status, 409);
     assert.equal((await attach({ claim: pair.claim, code: "bad code" })).status, 400);
     assert.equal((await attach({ claim: pair.claim, code: crypto.randomUUID() })).status, 404);
     const attached = await attach({ claim: pair.claim, code: id });
     assert.equal(attached.status, 200);
     assert.equal((await attached.json()).id, id);
-    assert.equal((await attach({ claim: pair.claim, code: id })).status, 409, "claims are single-use");
-    const { display } = await (await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
-      headers: { Origin: "null", Authorization: `TV ${pair.viewer}` },
-    })).json();
+    assert.equal(
+      (await attach({ claim: pair.claim, code: id })).status,
+      409,
+      "claims are single-use",
+    );
+    const { display } = await (
+      await mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
+        headers: { Origin: "null", Authorization: `TV ${pair.viewer}` },
+      })
+    ).json();
     assert.equal(display.id, id);
     const watched = await mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
-      method: "POST", headers: { Origin: "null", Authorization: `Spectator ${display.capability}` },
+      method: "POST",
+      headers: { Origin: "null", Authorization: `Spectator ${display.capability}` },
     });
     assert.equal(watched.status, 200);
   } finally {
@@ -559,171 +630,218 @@ test("a phone sends a game it is already in to a waiting TV with the sharing cod
   }
 });
 
-for (const displayOrigin of ["https://games.example", "null"]) test(`TV pairing is one-use and spectators cannot occupy seats or play (${displayOrigin})`, async () => {
+for (const displayOrigin of ["https://games.example", "null"])
+  test(`TV pairing is one-use and spectators cannot occupy seats or play (${displayOrigin})`, async () => {
+    const mf = runtime();
+    try {
+      assert.equal(
+        (
+          await mf.dispatchFetch("https://game.example/matches", {
+            method: "POST",
+            headers: { Origin: "null" },
+          })
+        ).status,
+        403,
+      );
+      const pairResponse = await mf.dispatchFetch("https://game.example/tv", {
+        method: "POST",
+        headers: { Origin: displayOrigin },
+      });
+      assert.equal(pairResponse.status, 201);
+      assert.equal(pairResponse.headers.get("Access-Control-Allow-Origin"), displayOrigin);
+      const pair = await pairResponse.json();
+      const poll = (viewer) =>
+        mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
+          headers: { Origin: displayOrigin, Authorization: `TV ${viewer}` },
+        });
+      assert.equal((await poll("wrong")).status, 401);
+      assert.equal((await (await poll(pair.viewer)).json()).display, undefined);
+      const options = {
+        map: "small",
+        mode: "territory",
+        bordering: false,
+        turnBased: false,
+        floodLimit: 3,
+        tvPair: { id: pair.id, claim: pair.claim },
+      };
+      assert.equal(
+        (
+          await post(mf, "/matches", {
+            ...options,
+            tvPair: { id: pair.id, claim: crypto.randomUUID() },
+          })
+        ).status,
+        409,
+      );
+      assert.equal((await post(mf, "/matches", options, "invalid")).status, 401);
+      const created = await post(mf, "/matches", options);
+      assert.equal(created.status, 201);
+      const { id } = await created.json();
+      assert.equal((await post(mf, "/matches", options)).status, 409);
+      const { display } = await (await poll(pair.viewer)).json();
+      assert.equal(display.id, id);
+      const watch = (capability) =>
+        mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
+          method: "POST",
+          headers: { Origin: displayOrigin, Authorization: `Spectator ${capability}` },
+        });
+      assert.equal((await watch("wrong")).status, 401);
+      const { ticket } = await (await watch(display.capability)).json();
+      const upgrade = () =>
+        mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${ticket}`, {
+          headers: { Origin: displayOrigin, Upgrade: "websocket" },
+        });
+      const response = await upgrade();
+      assert.equal(response.status, 101);
+      assert.equal((await upgrade()).status, 401);
+      const tv = response.webSocket;
+      const messages = [];
+      tv.addEventListener("message", (e) => messages.push(JSON.parse(e.data)));
+      tv.accept();
+      const a = await connect(mf, id, "a", "Host");
+      const b = await connect(mf, id, "b", "Guest");
+      a.ws.send(JSON.stringify({ kind: "start" }));
+      const snapshot = (await a.next((m) => m.type === "snapshot" && m.snapshot.started)).snapshot;
+      assert.equal(snapshot.players.length, 2);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const viewed = messages.filter((m) => m.type === "snapshot").at(-1).snapshot;
+      assert.equal(viewed.players.length, 2);
+      assert.equal(viewed.started, true);
+      assert.ok(viewed.cells.filter((c) => !c.revealed).every((c) => c.isVoid === undefined));
+      const cell = snapshot.cells.findIndex((c) => !c.revealed);
+      a.ws.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell } }));
+      const moved = (
+        await a.next((m) => m.type === "snapshot" && m.snapshot.players[0].sequence === 1)
+      ).snapshot;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      assert.equal(
+        messages.filter((m) => m.type === "snapshot").at(-1).snapshot.revision,
+        moved.revision,
+      );
+      const closed = new Promise((resolve) =>
+        tv.addEventListener("close", resolve, { once: true }),
+      );
+      tv.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell: 0 } }));
+      assert.equal((await closed).code, 1008);
+      a.ws.close();
+      b.ws.close();
+    } finally {
+      await mf.dispose();
+    }
+  });
+
+for (const displayOrigin of ["https://games.example", "null"])
+  test(`shared game spectators need no host pairing and reserve player capacity (${displayOrigin})`, async () => {
+    const mf = runtime();
+    const sockets = [];
+    try {
+      const created = await post(mf, "/matches", {
+        map: "small",
+        mode: "territory",
+        bordering: false,
+        turnBased: false,
+        floodLimit: 3,
+      });
+      assert.equal(created.status, 201);
+      const { id } = await created.json();
+      const pair = (code) =>
+        mf.dispatchFetch("https://game.example/pair", {
+          method: "POST",
+          headers: { Origin: displayOrigin },
+          body: JSON.stringify({ code }),
+        });
+      assert.equal((await pair("NOEXIST")).status, 404);
+      assert.equal((await pair(crypto.randomUUID())).status, 404);
+      const grants = [];
+      for (let i = 0; i < 5; i++) {
+        const response = await pair(id);
+        assert.equal(response.status, 200);
+        grants.push(await response.json());
+      }
+      const watch = (g) =>
+        mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
+          method: "POST",
+          headers: { Origin: displayOrigin, Authorization: `Spectator ${g.capability}` },
+        });
+      const open = async (g) => {
+        const response = await watch(g);
+        if (!response.ok) return response;
+        const { ticket } = await response.json();
+        return mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${ticket}`, {
+          headers: { Origin: displayOrigin, Upgrade: "websocket" },
+        });
+      };
+      for (const g of grants.slice(0, 4)) {
+        const response = await open(g);
+        assert.equal(response.status, 101);
+        response.webSocket.accept();
+        sockets.push(response.webSocket);
+      }
+      assert.equal((await open(grants[4])).status, 429);
+      const reconnect = await open(grants[0]);
+      assert.equal(reconnect.status, 101);
+      reconnect.webSocket.accept();
+      sockets.push(reconnect.webSocket);
+      const a = await connect(mf, id, "a", "Host");
+      const b = await connect(mf, id, "b", "Guest");
+      sockets.push(a.ws, b.ws);
+      a.ws.send(JSON.stringify({ kind: "start" }));
+      const snapshot = (await a.next((m) => m.type === "snapshot" && m.snapshot.started)).snapshot;
+      assert.equal(snapshot.players.length, 2);
+      const closed = new Promise((resolve) =>
+        reconnect.webSocket.addEventListener("close", resolve, { once: true }),
+      );
+      reconnect.webSocket.send(JSON.stringify({ kind: "start" }));
+      assert.equal((await closed).code, 1008);
+      const replacement = await open(grants[4]);
+      assert.equal(replacement.status, 101);
+      replacement.webSocket.accept();
+      sockets.push(replacement.webSocket);
+    } finally {
+      for (const ws of sockets) ws.close();
+      await mf.dispose();
+    }
+  });
+
+test("public discovery is opt-in and disappears on start, with free players allowed", async () => {
   const mf = runtime();
   try {
-    assert.equal((await mf.dispatchFetch("https://game.example/matches", {
-      method: "POST", headers: { Origin: "null" },
-    })).status, 403);
-    const pairResponse = await mf.dispatchFetch("https://game.example/tv", {
-      method: "POST", headers: { Origin: displayOrigin },
-    });
-    assert.equal(pairResponse.status, 201);
-    assert.equal(pairResponse.headers.get("Access-Control-Allow-Origin"), displayOrigin);
-    const pair = await pairResponse.json();
-    const poll = (viewer) =>
-      mf.dispatchFetch(`https://game.example/tv/${pair.id}`, {
-        headers: { Origin: displayOrigin, Authorization: `TV ${viewer}` },
-      });
-    assert.equal((await poll("wrong")).status, 401);
-    assert.equal((await (await poll(pair.viewer)).json()).display, undefined);
     const options = {
       map: "small",
       mode: "territory",
-      bordering: false,
-      turnBased: false,
-      floodLimit: 3,
-      tvPair: { id: pair.id, claim: pair.claim },
+      bordering: true,
+      turnBased: true,
+      floodLimit: 2,
     };
-    assert.equal(
-      (
-        await post(mf, "/matches", {
-          ...options,
-          tvPair: { id: pair.id, claim: crypto.randomUUID() },
-        })
-      ).status,
-      409,
-    );
-    assert.equal((await post(mf, "/matches", options, "invalid")).status, 401);
-    const created = await post(mf, "/matches", options);
-    assert.equal(created.status, 201);
-    const { id } = await created.json();
-    assert.equal((await post(mf, "/matches", options)).status, 409);
-    const { display } = await (await poll(pair.viewer)).json();
-    assert.equal(display.id, id);
-    const watch = (capability) =>
-      mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
-        method: "POST",
-        headers: { Origin: displayOrigin, Authorization: `Spectator ${capability}` },
-      });
-    assert.equal((await watch("wrong")).status, 401);
-    const { ticket } = await (await watch(display.capability)).json();
-    const upgrade = () =>
-      mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${ticket}`, {
-        headers: { Origin: displayOrigin, Upgrade: "websocket" },
-      });
-    const response = await upgrade();
-    assert.equal(response.status, 101);
-    assert.equal((await upgrade()).status, 401);
-    const tv = response.webSocket;
-    const messages = [];
-    tv.addEventListener("message", (e) => messages.push(JSON.parse(e.data)));
-    tv.accept();
-    const a = await connect(mf, id, "a", "Host");
-    const b = await connect(mf, id, "b", "Guest");
-    a.ws.send(JSON.stringify({ kind: "start" }));
-    const snapshot = (await a.next((m) => m.type === "snapshot" && m.snapshot.started)).snapshot;
-    assert.equal(snapshot.players.length, 2);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    const viewed = messages.filter((m) => m.type === "snapshot").at(-1).snapshot;
-    assert.equal(viewed.players.length, 2);
-    assert.equal(viewed.started, true);
-    assert.ok(viewed.cells.filter((c) => !c.revealed).every((c) => c.isVoid === undefined));
-    const cell = snapshot.cells.findIndex((c) => !c.revealed);
-    a.ws.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell } }));
-    const moved = (await a.next((m) => m.type === "snapshot" && m.snapshot.players[0].sequence === 1)).snapshot;
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    assert.equal(messages.filter((m) => m.type === "snapshot").at(-1).snapshot.revision, moved.revision);
-    const closed = new Promise((resolve) => tv.addEventListener("close", resolve, { once: true }));
-    tv.send(JSON.stringify({ kind: "move", sequence: 1, action: { kind: "select", cell: 0 } }));
-    assert.equal((await closed).code, 1008);
-    a.ws.close();
-    b.ws.close();
-  } finally {
-    await mf.dispose();
-  }
-});
-
-for (const displayOrigin of ['https://games.example', 'null']) test(`shared game spectators need no host pairing and reserve player capacity (${displayOrigin})`, async () => {
-  const mf = runtime();
-  const sockets = [];
-  try {
-    const created = await post(mf, '/matches', { map: 'small', mode: 'territory', bordering: false, turnBased: false, floodLimit: 3 });
-    assert.equal(created.status, 201);
-    const { id } = await created.json();
-    const pair = (code) => mf.dispatchFetch('https://game.example/pair', {
-      method: 'POST', headers: { Origin: displayOrigin }, body: JSON.stringify({ code }),
-    });
-    assert.equal((await pair('NOEXIST')).status, 404);
-    assert.equal((await pair(crypto.randomUUID())).status, 404);
-    const grants = [];
-    for (let i = 0; i < 5; i++) {
-      const response = await pair(id);
-      assert.equal(response.status, 200);
-      grants.push(await response.json());
-    }
-    const watch = (g) => mf.dispatchFetch(`https://game.example/matches/${id}/watch`, {
-      method: 'POST', headers: { Origin: displayOrigin, Authorization: `Spectator ${g.capability}` },
-    });
-    const open = async (g) => {
-      const response = await watch(g);
-      if (!response.ok) return response;
-      const { ticket } = await response.json();
-      return mf.dispatchFetch(`https://game.example/matches/${id}/socket?ticket=${ticket}`, { headers: { Origin: displayOrigin, Upgrade: 'websocket' } });
-    };
-    for (const g of grants.slice(0, 4)) {
-      const response = await open(g);
-      assert.equal(response.status, 101);
-      response.webSocket.accept();
-      sockets.push(response.webSocket);
-    }
-    assert.equal((await open(grants[4])).status, 429);
-    const reconnect = await open(grants[0]);
-    assert.equal(reconnect.status, 101);
-    reconnect.webSocket.accept();
-    sockets.push(reconnect.webSocket);
-    const a = await connect(mf, id, 'a', 'Host');
-    const b = await connect(mf, id, 'b', 'Guest');
-    sockets.push(a.ws, b.ws);
-    a.ws.send(JSON.stringify({ kind: 'start' }));
-    const snapshot = (await a.next(m => m.type === 'snapshot' && m.snapshot.started)).snapshot;
-    assert.equal(snapshot.players.length, 2);
-    const closed = new Promise(resolve => reconnect.webSocket.addEventListener('close', resolve, { once: true }));
-    reconnect.webSocket.send(JSON.stringify({ kind: 'start' }));
-    assert.equal((await closed).code, 1008);
-    const replacement = await open(grants[4]);
-    assert.equal(replacement.status, 101);
-    replacement.webSocket.accept();
-    sockets.push(replacement.webSocket);
-  } finally {
-    for (const ws of sockets) ws.close();
-    await mf.dispose();
-  }
-});
-
-test('public discovery is opt-in and disappears on start, with free players allowed', async () => {
-  const mf = runtime();
-  try {
-    const options = { map: 'small', mode: 'territory', bordering: true, turnBased: true, floodLimit: 2 };
-    const hidden = await (await post(mf, '/matches', options)).json();
-    const created = await post(mf, '/matches', { ...options, public: true });
+    const hidden = await (await post(mf, "/matches", options)).json();
+    const created = await post(mf, "/matches", { ...options, public: true });
     assert.equal(created.status, 201);
     const { id, listed } = await created.json();
     assert.equal(listed, true);
-    const discover = async () => (await (await mf.dispatchFetch('https://game.example/open-games', { headers: { Origin: 'https://games.example' } })).json()).games;
+    const discover = async () =>
+      (
+        await (
+          await mf.dispatchFetch("https://game.example/open-games", {
+            headers: { Origin: "https://games.example" },
+          })
+        ).json()
+      ).games;
     let games = await discover();
-    assert.ok(!games.some(room => room.id === hidden.id));
-    assert.equal(games.find(room => room.id === id).options.map, 'small');
-    assert.equal(games.find(room => room.id === id).players, 1);
-    assert.equal((await post(mf, '/matches', { ...options, public: true }, 'b')).status, 403);
-    const host = await connect(mf, id, 'a');
-    const guest = await connect(mf, id, 'b');
-    host.ws.send(JSON.stringify({ kind: 'start' }));
-    await host.next(message => message.type === 'snapshot' && message.snapshot.started);
+    assert.ok(!games.some((room) => room.id === hidden.id));
+    assert.equal(games.find((room) => room.id === id).options.map, "small");
+    assert.equal(games.find((room) => room.id === id).players, 1);
+    assert.equal((await post(mf, "/matches", { ...options, public: true }, "b")).status, 403);
+    const host = await connect(mf, id, "a");
+    const guest = await connect(mf, id, "b");
+    host.ws.send(JSON.stringify({ kind: "start" }));
+    await host.next((message) => message.type === "snapshot" && message.snapshot.started);
     games = await discover();
-    assert.ok(!games.some(room => room.id === id));
-    host.ws.close(); guest.ws.close();
-  } finally { await mf.dispose(); }
+    assert.ok(!games.some((room) => room.id === id));
+    host.ws.close();
+    guest.ws.close();
+  } finally {
+    await mf.dispose();
+  }
 });
 
 test("a signed-in TV hosts without a seat, from a packaged app or a browser", async () => {
@@ -851,6 +969,58 @@ test("play again keeps the room, its players and code, and files each match in h
       assert.equal(verified.moves, 3);
     }
     for (const socket of [screen, a, c]) socket.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("cached commentary only reaches synthesis for an authorized host or display and valid game text", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", { ...territory, hostOnly: true })).json();
+    const screen = await hostSocket(mf, id, headers("a"));
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Bela");
+    const speak = (text, actor = "a") =>
+      post(mf, `/matches/${id}/speech`, { text, locale: "en" }, actor);
+    assert.equal((await speak("We're under way.")).status, 400);
+    screen.ws.send(JSON.stringify({ kind: "start" }));
+    await a.next((m) => m.type === "snapshot" && m.snapshot.started);
+    assert.equal((await speak("We're under way.", "b")).status, 403);
+    assert.equal((await speak("Arbitrary private text")).status, 400);
+    assert.equal(mf.speechCalls(), 0);
+    assert.equal((await speak("We're under way.")).status, 200);
+    assert.equal(mf.speechCalls(), 1);
+    const invalid = await mf.dispatchFetch(`https://game.example/matches/${id}/speech`, {
+      method: "POST",
+      headers: {
+        Origin: "null",
+        Authorization: "Spectator invalid",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "We're under way.", locale: "en" }),
+    });
+    assert.equal(invalid.status, 401);
+    assert.equal(mf.speechCalls(), 1);
+    const paired = await post(mf, "/pair", { code: id });
+    assert.equal(paired.status, 200);
+    const display = await paired.json();
+    const valid = await mf.dispatchFetch(`https://game.example/matches/${id}/speech`, {
+      method: "POST",
+      headers: {
+        Origin: "null",
+        Authorization: `Spectator ${display.capability}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "Asha passes.", locale: "en" }),
+    });
+    assert.equal(valid.status, 200);
+    assert.equal(mf.speechCalls(), 2);
+    assert.equal((await speak("Unknown passes.")).status, 400);
+    assert.equal(mf.speechCalls(), 2);
+    a.ws.close();
+    b.ws.close();
+    screen.ws.close();
   } finally {
     await mf.dispose();
   }
