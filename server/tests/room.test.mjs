@@ -1018,6 +1018,16 @@ test("cached commentary only reaches synthesis for an authorized host or display
     assert.equal(mf.speechCalls(), 2);
     assert.equal((await speak("Unknown passes.")).status, 400);
     assert.equal(mf.speechCalls(), 2);
+    for (const text of [
+      "Game on.",
+      "Tied for the lead: 8 points.",
+      "Asha clears 8 cells and takes the lead.",
+      "Big clear: Asha opens 8 cells.",
+      "Tie for first: 8 points.",
+    ]) {
+      assert.equal((await speak(text)).status, 200, text);
+    }
+    assert.equal((await speak("Unknown clears 8 cells and takes the lead.")).status, 400);
     a.ws.close();
     b.ws.close();
     screen.ws.close();

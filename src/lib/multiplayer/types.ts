@@ -14,7 +14,8 @@ export interface BoardState {
 }
 /** Whatever reads commentary aloud. */
 export interface Voice {
-  speak(text: string, locale: string): void;
+  /** Resolves after playback ends, fails, or is explicitly cancelled. */
+  speak(text: string, locale: string): Promise<void>;
   cancel(): void;
 }
 /** A device's own speech. */

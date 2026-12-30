@@ -1,10 +1,29 @@
 import en from "../../messages/en.json";
 import bn from "../../messages/bn.json";
 import { spokenNames } from "../../src/lib/stage/spoken-names";
+// Released clients keep these captions until their app update arrives. Accept their speech
+// with the same name/number validation; new clients generate only the current catalog.
+const releasedTemplates = {
+  en: [
+    "We're under way.",
+    "{name} takes {count} cells.",
+    "{name} clears {count} cells in one move.",
+    "{name} finds a {count}.",
+    "Scores level at {score}.",
+    "It ends level at {score}.",
+    "Session over. {score} points.",
+  ],
+  bn: [
+    "স্কোর সমান, {score}।",
+    "{score}-এ সমতায় শেষ।",
+    "সেশন শেষ। {score} পয়েন্ট।",
+    "{name} এক চালে {count}টি সেল খুলেছেন।",
+  ],
+};
 /** Only localized commentary templates and the room's own spoken names may incur synthesis. */
 export function commentaryAllowed(
   input: { text: string; locale: string },
-  players: { name?: string }[],
+  players: { name?: string; score: number }[],
   cells: number,
 ): boolean {
   if (!["en", "bn"].includes(input.locale) || typeof input.text !== "string") return false;
@@ -13,18 +32,27 @@ export function commentaryAllowed(
     players.map((p) => p.name),
     (seat) => messages.spoken_player.replace("{number}", seat.toLocaleString(input.locale)),
   );
+  const teamScore = players.reduce((sum, player) => sum + player.score, 0);
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  for (const [key, template] of Object.entries(messages)) {
-    if (!key.startsWith("commentary_") || typeof template !== "string") continue;
+  const templates = [
+    ...Object.entries(messages)
+      .filter(([key]) => key.startsWith("commentary_"))
+      .map(([, text]) => text),
+    ...releasedTemplates[input.locale as keyof typeof releasedTemplates],
+  ];
+  for (const template of templates) {
+    if (typeof template !== "string") continue;
     for (const name of template.includes("{name}") ? names : [""]) {
       const pattern = template
         .split(/(\{name\}|\{count\}|\{score\})/)
         .map((part) =>
           part === "{name}"
             ? escape(name)
-            : part === "{count}" || part === "{score}"
+            : part === "{count}"
               ? "([0-9০-৯,]+)"
-              : escape(part),
+              : part === "{score}"
+                ? "(-?[0-9০-৯,]+)"
+                : escape(part),
         )
         .join("");
       const match = new RegExp(`^${pattern}$`).exec(input.text);
@@ -38,7 +66,7 @@ export function commentaryAllowed(
           );
           return (
             Number.isSafeInteger(number) &&
-            number >= 0 &&
+            (number >= 0 || number === teamScore) &&
             number <= cells &&
             number.toLocaleString(input.locale) === value
           );

@@ -21,7 +21,7 @@ import type { MatchSnapshot } from "$lib/multiplayer/types";
 import type { MapCell } from "$lib/wasm/avoidant_wasm";
 import { PATTERN_TILE, PATTERN_TILES, patternAtlas } from "./atlas";
 import { stageSubdivisions } from "./budget";
-import { Booth, call } from "./commentary";
+import { Booth, call, highlights } from "./commentary";
 import { Director, Rig, halfAngle, spacing, wideDistance, type Arena, type Vec3 } from "./director";
 import { plays, type Play } from "./plays";
 import { after, match } from "./plays.test";
@@ -193,6 +193,11 @@ function playCases() {
 function callCases() {
   const names = ["Ada", "Ben", "Cy"];
   const list: { name: string; play: Play; cells: number }[] = [
+    {
+      name: "revealing cells only claims the selected cell",
+      play: { kind: "open", player: 0, cells: [1, 2, 3], claimed: 1 },
+      cells: 320,
+    },
     { name: "start", play: { kind: "start" }, cells: 160 },
     { name: "void", play: { kind: "void", player: 1, cells: [3] }, cells: 160 },
     { name: "pass", play: { kind: "pass", player: 2 }, cells: 160 },
@@ -241,7 +246,11 @@ function callCases() {
 }
 
 function boothCases() {
-  type Step = { at: number; say?: { text: string; speech?: string; priority: number }[] };
+  type Step = {
+    at: number;
+    speaking?: boolean;
+    say?: { text: string; speech?: string; priority: number; final?: boolean }[];
+  };
   const scripts: { name: string; steps: Step[] }[] = [
     {
       name: "a line is held for its reading time, then the screen is clear",
@@ -270,7 +279,7 @@ function boothCases() {
       ],
     },
     {
-      name: "a more important line interrupts; a lesser one waits its turn",
+      name: "a more important line waits for the current line to finish",
       steps: [
         { at: 0, say: [{ text: "Ada opens a cell.", priority: 1 }] },
         { at: 400, say: [{ text: "Ben passes.", priority: 0 }] },
@@ -281,7 +290,7 @@ function boothCases() {
       ],
     },
     {
-      name: "a line that waited too long is dropped; of equals the oldest goes first",
+      name: "a line that waited too long is dropped; newer equal-priority news replaces older news",
       steps: [
         { at: 0, say: [{ text: "Ada wins with 40 points.", priority: 5 }] },
         { at: 100, say: [{ text: "Ben passes.", priority: 0 }] },
@@ -298,13 +307,22 @@ function boothCases() {
       ],
     },
   ];
+  scripts.push({
+    name: "playback holds the caption; the result waits without expiring",
+    steps: [
+      { at: 0, say: [{ text: "First", priority: 1 }] },
+      { at: 100, speaking: true, say: [{ text: "Winner", priority: 5, final: true }] },
+      { at: 10000, speaking: true },
+      { at: 10001, speaking: false },
+    ],
+  });
   return scripts.map(({ name, steps }) => {
     const booth = new Booth();
     return {
       name,
       steps: steps.map((step) => {
         if (step.say) booth.say(step.say, step.at);
-        return { ...step, line: booth.line(step.at) ?? null };
+        return { ...step, line: booth.line(step.at, step.speaking) ?? null };
       }),
     };
   });
@@ -553,6 +571,17 @@ function build() {
   return settle({
     plays: playCases(),
     calls: callCases(),
+    highlights: playCases().map((item) => ({
+      name: item.name,
+      plays: item.plays,
+      names: item.next.players.map((player) => player.name ?? "Player"),
+      cells: item.next.cells.length,
+      calls: highlights(
+        item.plays,
+        (i) => item.next.players[i].name ?? "Player",
+        item.next.cells.length,
+      ),
+    })),
     booth: boothCases(),
     spoken: spokenCases(),
     setups: setupCases(),

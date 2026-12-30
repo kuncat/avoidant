@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Booth, MIN_READ, STALE, call } from "./commentary";
+import { commentaryAllowed } from "../../../server/src/speech";
+import { Booth, MIN_READ, STALE, call, highlights } from "./commentary";
 
 const name = (player: number) => ["Ada", "Ben"][player];
 
@@ -93,12 +94,13 @@ describe("one line at a time", () => {
     expect(booth.line(MIN_READ)).toMatchObject({ text: "major", began: true });
   });
 
-  it("cuts in with something more important", () => {
+  it("never interrupts for a more important play", () => {
     const booth = new Booth();
     booth.say([{ text: "Ada opens 3 cells.", priority: 1 }], 0);
     booth.line(0);
     booth.say([{ text: "Ben hits a void.", priority: 4 }], 300);
-    expect(booth.line(300)).toMatchObject({ text: "Ben hits a void.", began: true });
+    expect(booth.line(300)).toMatchObject({ text: "Ada opens 3 cells.", began: false });
+    expect(booth.line(MIN_READ)).toMatchObject({ text: "Ben hits a void.", began: true });
   });
 
   it("drops a line that waited until it was old news", () => {
@@ -122,4 +124,88 @@ describe("one line at a time", () => {
     booth.say([{ text: "We're under way.", priority: 2 }], 0);
     expect(booth.line(0)?.speech).toBe("We're under way.");
   });
+});
+
+describe("sports commentary", () => {
+  it("skips routine single-cell clues and passes", () => {
+    expect(
+      highlights(
+        [
+          { kind: "open", player: 0, cells: [1], claimed: 1, count: 3 },
+          { kind: "pass", player: 1 },
+        ],
+        name,
+        320,
+      ),
+    ).toEqual([]);
+  });
+  it("connects a lead-taking clear to the player and move", () => {
+    expect(
+      highlights(
+        [
+          { kind: "open", player: 0, cells: [1, 2, 3], claimed: 3 },
+          { kind: "lead", player: 0 },
+        ],
+        name,
+        320,
+      ),
+    ).toEqual([{ call: { key: "commentary_clear_lead", name: "Ada", count: 3 }, priority: 3 }]);
+  });
+  it("calls only the result on the final move", () => {
+    expect(
+      highlights(
+        [
+          { kind: "void", player: 0, cells: [1] },
+          { kind: "finish", winner: 1, score: 12, team: false },
+        ],
+        name,
+        320,
+      ),
+    ).toEqual([
+      { ...call({ kind: "finish", winner: 1, score: 12, team: false }, name, 320), final: true },
+    ]);
+  });
+  it("holds the caption through fetching and playback and preserves the result", () => {
+    const booth = new Booth();
+    booth.say([{ text: "First", priority: 1 }], 0);
+    booth.line(0);
+    booth.say([{ text: "Winner", priority: 5, final: true }], 100);
+    expect(booth.line(10000, true)).toMatchObject({ text: "First", began: false });
+    expect(booth.line(10001, false)).toMatchObject({ text: "Winner", began: true });
+  });
+  it("replaces an outdated pending lead with the current lead", () => {
+    const booth = new Booth();
+    booth.say([{ text: "First", priority: 4 }], 0);
+    booth.line(0);
+    booth.say([{ text: "Ada leads", priority: 3 }], 100);
+    booth.say([{ text: "Ben leads", priority: 3 }], 200);
+    expect(booth.line(MIN_READ)?.text).toBe("Ben leads");
+  });
+});
+
+it("does not call revealed cells claimed territory", () => {
+  expect(call({ kind: "open", player: 0, cells: [1, 2, 3], claimed: 1 }, name, 320).call).toEqual({
+    key: "commentary_open",
+    name: "Ada",
+    count: 3,
+  });
+});
+
+it("allows a negative team result without allowing negative cell counts or invented totals", () => {
+  const players = [
+    { name: "Ada", score: -4 },
+    { name: "Ben", score: -1 },
+  ];
+  expect(
+    commentaryAllowed({ text: "Team finishes with -5 points.", locale: "en" }, players, 320),
+  ).toBe(true);
+  expect(commentaryAllowed({ text: "দলের মোট -৫ পয়েন্ট।", locale: "bn" }, players, 320)).toBe(
+    true,
+  );
+  expect(commentaryAllowed({ text: "Ada opens -5 cells.", locale: "en" }, players, 320)).toBe(
+    false,
+  );
+  expect(
+    commentaryAllowed({ text: "Team finishes with -999 points.", locale: "en" }, players, 320),
+  ).toBe(false);
 });

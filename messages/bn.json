@@ -250,16 +250,16 @@
   "commentary_start": "খেলা শুরু হয়েছে।",
   "commentary_open": "{name} {count}টি সেল খুলেছেন।",
   "commentary_take": "{name} {count}টি সেল দখল করেছেন।",
-  "commentary_sweep": "{name} এক চালে {count}টি সেল খুলেছেন।",
+  "commentary_sweep": "বড় এলাকা খুললেন {name}: {count}টি সেল।",
   "commentary_count": "{name} পেয়েছেন {count}।",
   "commentary_open_one": "{name} একটি সেল খুলেছেন।",
   "commentary_void": "{name} শূন্য সেলে পড়েছেন।",
   "commentary_pass": "{name} পালা ছেড়ে দিয়েছেন।",
   "commentary_timeout": "{name}-এর সময় শেষ।",
   "commentary_lead": "{name} এগিয়ে গেছেন।",
-  "commentary_level": "স্কোর সমান, {score}।",
-  "commentary_draw": "{score}-এ সমতায় শেষ।",
-  "commentary_complete": "সেশন শেষ। {score} পয়েন্ট।",
+  "commentary_level": "শীর্ষে সমতা: {score} পয়েন্ট।",
+  "commentary_draw": "প্রথম স্থানে সমতা: {score} পয়েন্ট।",
+  "commentary_complete": "দলের মোট {score} পয়েন্ট।",
   "commentary_win": "{name} {score} পয়েন্টে জিতেছেন।",
   "stepper_decrease": "{label} কমান",
   "stepper_increase": "{label} বাড়ান",
@@ -267,5 +267,6 @@
   "action_voice": "কণ্ঠ",
   "voice_missing": "{language} কণ্ঠ নেই",
   "spoken_player": "খেলোয়াড় {number}",
-  "label_no_limit": "সীমা নেই"
+  "label_no_limit": "সীমা নেই",
+  "commentary_clear_lead": "{name} {count}টি সেল খুলে এগিয়ে গেলেন।"
 }

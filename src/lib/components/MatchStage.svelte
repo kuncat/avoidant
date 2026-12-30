@@ -2,7 +2,7 @@
   import { m } from "$lib/paraglide/messages";
   import { getLocale } from "$lib/paraglide/runtime";
   import type { MatchSnapshot, Voice } from "$lib/multiplayer/types";
-  import { Booth, call, type Call } from "$lib/stage/commentary";
+  import { Booth, highlights, type Call } from "$lib/stage/commentary";
   import { Director, type Arena } from "$lib/stage/director";
   import { plays } from "$lib/stage/plays";
   import type { MapData } from "$lib/wasm/avoidant_wasm";
@@ -67,6 +67,7 @@
       case "commentary_open":
       case "commentary_take":
       case "commentary_sweep":
+      case "commentary_clear_lead":
       case "commentary_count":
         return m[line.key]({ name: line.name, count: number(line.count) });
       case "commentary_open_one":
@@ -93,26 +94,29 @@
       const found = seen ? plays(seen, next) : [];
       seen = next;
       director.observe(found, next, now);
+      const shown = highlights(found, name, map.cells.length);
+      const said = highlights(found, spoken, map.cells.length);
       booth.say(
-        found.map((play) => {
-          const line = call(play, name, map.cells.length);
-          return {
-            text: words(line.call),
-            speech: words(call(play, spoken, map.cells.length).call),
-            priority: line.priority,
-          };
-        }),
+        shown.map((line, index) => ({
+          text: words(line.call),
+          speech: words(said[index].call),
+          priority: line.priority,
+          final: line.final,
+        })),
         now,
       );
       announce();
     });
   });
+  let speaking = false;
   function announce() {
-    const line = booth.line(performance.now());
+    const line = booth.line(performance.now(), speaking);
     caption = line?.text ?? "";
     if (line?.began && voice) {
-      voice.cancel();
-      voice.speak(line.speech, getLocale());
+      speaking = true;
+      void voice.speak(line.speech, getLocale()).finally(() => {
+        speaking = false;
+      });
     }
   }
   onMount(() => {

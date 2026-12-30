@@ -44,6 +44,9 @@
   let failure = $state("");
   const frames: number[] = [];
   const said: string[] = [];
+  let holdSpeech = false;
+  let finishSpeech: (() => void) | undefined;
+  let cancellations = 0;
   const frame = (elapsed: number) => frames.push(elapsed);
 
   /** A stream of numbers that is the same on every run. */
@@ -153,6 +156,14 @@
     })().catch((error) => (failure = String(error)));
     Object.assign(window, {
       stage: {
+        holdSpeech() {
+          holdSpeech = true;
+        },
+        finishSpeech() {
+          holdSpeech = false;
+          finishSpeech?.();
+          finishSpeech = undefined;
+        },
         reset() {
           frames.length = 0;
         },
@@ -168,6 +179,8 @@
             open: snapshot?.cells.filter((c) => c.revealed).length ?? 0,
             triangles: (geometry?.terrain.cellIndices.length ?? 0) / 3,
             said,
+            speaking: !!finishSpeech,
+            cancellations,
           };
         },
       },
@@ -185,7 +198,20 @@
       {snapshot}
       name={(player) => snapshot?.players[player].name ?? ""}
       spoken={(player) => snapshot?.players[player].name ?? ""}
-      voice={{ speak: (text) => said.push(text), cancel() {} }}
+      voice={{
+        speak: async (text) => {
+          said.push(text);
+          if (holdSpeech)
+            await new Promise<void>((resolve) => {
+              finishSpeech = resolve;
+            });
+        },
+        cancel() {
+          cancellations++;
+          finishSpeech?.();
+          finishSpeech = undefined;
+        },
+      }}
       {pixels}
       {antialias}
       onframe={frame}

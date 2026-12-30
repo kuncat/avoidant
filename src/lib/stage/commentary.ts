@@ -4,7 +4,11 @@ import { BIG_SWEEP } from "./director";
 /** A line of commentary before it is put into words: a message and what fills it. */
 export type Call =
   | { key: "commentary_start" }
-  | { key: "commentary_open" | "commentary_sweep" | "commentary_take"; name: string; count: number }
+  | {
+      key: "commentary_open" | "commentary_sweep" | "commentary_take" | "commentary_clear_lead";
+      name: string;
+      count: number;
+    }
   | { key: "commentary_count"; name: string; count: number }
   | { key: "commentary_open_one" | "commentary_void" | "commentary_pass"; name: string }
   | { key: "commentary_timeout" | "commentary_lead"; name: string }
@@ -51,11 +55,50 @@ export function call(
       if (count >= BIG_SWEEP * cellCount)
         return { call: { key: "commentary_sweep", name: who, count }, priority: 2 };
       return {
-        call: { key: play.claimed > 0 ? "commentary_take" : "commentary_open", name: who, count },
+        call: {
+          key: play.claimed === count ? "commentary_take" : "commentary_open",
+          name: who,
+          count,
+        },
         priority: 1,
       };
     }
   }
+}
+
+/** Only observable highlights, never inferred tactics or routine clue numbers. */
+export function highlights(
+  plays: Play[],
+  name: (player: number) => string,
+  cellCount: number,
+): { call: Call; priority: number; final?: boolean }[] {
+  const finish = plays.find((play) => play.kind === "finish");
+  if (finish) return [{ ...call(finish, name, cellCount), final: true }];
+  const lead = plays.find((play) => play.kind === "lead");
+  const clear =
+    lead &&
+    plays.find(
+      (play) => play.kind === "open" && play.player === lead.player && play.cells.length > 1,
+    );
+  return plays.flatMap((play) => {
+    if (
+      play.kind === "pass" ||
+      (play.kind === "open" && (play.cells.length === 1 || play === clear))
+    )
+      return [];
+    if (play === lead && clear?.kind === "open")
+      return [
+        {
+          call: {
+            key: "commentary_clear_lead",
+            name: name(clear.player),
+            count: clear.cells.length,
+          } as Call,
+          priority: 3,
+        },
+      ];
+    return [call(play, name, cellCount)];
+  });
 }
 
 /** A line is on screen at least this long, in milliseconds. */
@@ -70,6 +113,7 @@ interface Line {
   /** What is read aloud, where it differs from the caption. */
   speech?: string;
   priority: number;
+  final?: boolean;
 }
 /** One line at a time: the caption on screen, which is also the line being spoken. */
 export class Booth {
@@ -77,22 +121,31 @@ export class Booth {
   private showing?: Line & { until: number };
 
   say(lines: Line[], now: number) {
-    for (const line of lines) this.waiting.push({ ...line, since: now });
+    for (const line of lines) {
+      // A newer equally important event supersedes old news; results supersede everything.
+      this.waiting = this.waiting.filter(
+        (pending) => pending.final || (!line.final && pending.priority > line.priority),
+      );
+      this.waiting.push({ ...line, since: now });
+    }
   }
   clear() {
     this.waiting = [];
     this.showing = undefined;
   }
   /** The line for `now`. `began` is true the one time a line is first returned. */
-  line(now: number): { text: string; speech: string; began: boolean } | undefined {
-    this.waiting = this.waiting.filter((line) => now - line.since < STALE);
+  line(
+    now: number,
+    speaking = false,
+  ): { text: string; speech: string; began: boolean } | undefined {
+    this.waiting = this.waiting.filter((line) => line.final || now - line.since < STALE);
     // The most important waiting line goes first; among equals, the oldest.
     const next = this.waiting.reduce<(Line & { since: number }) | undefined>(
       (best, line) => (!best || line.priority > best.priority ? line : best),
       undefined,
     );
-    if (this.showing && now >= this.showing.until) this.showing = undefined;
-    if (next && (!this.showing || next.priority > this.showing.priority)) {
+    if (this.showing && !speaking && now >= this.showing.until) this.showing = undefined;
+    if (next && !this.showing && !speaking) {
       this.waiting.splice(this.waiting.indexOf(next), 1);
       this.showing = {
         ...next,

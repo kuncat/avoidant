@@ -1415,6 +1415,14 @@
   ],
   "calls": [
     {
+      "name": "revealing cells only claims the selected cell",
+      "play": { "kind": "open", "player": 0, "cells": [1, 2, 3], "claimed": 1 },
+      "cells": 320,
+      "names": ["Ada", "Ben", "Cy"],
+      "call": { "key": "commentary_open", "name": "Ada", "count": 3 },
+      "priority": 1
+    },
+    {
       "name": "start",
       "play": { "kind": "start" },
       "cells": 160,
@@ -1535,6 +1543,140 @@
       "priority": 1
     }
   ],
+  "highlights": [
+    {
+      "name": "the match starts",
+      "plays": [{ "kind": "start" }],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_start" }, "priority": 2 }]
+    },
+    {
+      "name": "nothing before the start",
+      "plays": [],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": []
+    },
+    {
+      "name": "a lone mover is credited every cell that opened",
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [0, 1, 2], "claimed": 3 },
+        { "kind": "lead", "player": 1 }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [
+        { "call": { "key": "commentary_clear_lead", "name": "Ben", "count": 3 }, "priority": 3 }
+      ]
+    },
+    {
+      "name": "one cell opened shows its count",
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [4], "claimed": 1, "count": 3 },
+        { "kind": "lead", "player": 0 }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_lead", "name": "Ada" }, "priority": 3 }]
+    },
+    {
+      "name": "a void",
+      "plays": [{ "kind": "void", "player": 0, "cells": [2] }],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_void", "name": "Ada" }, "priority": 4 }]
+    },
+    {
+      "name": "a pass",
+      "plays": [{ "kind": "pass", "player": 0 }],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": []
+    },
+    {
+      "name": "the turn moves on with nobody moving: out of time",
+      "plays": [{ "kind": "timeout", "player": 0 }],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_timeout", "name": "Ada" }, "priority": 1 }]
+    },
+    {
+      "name": "two movers in one step are each credited what they own",
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [0, 1], "claimed": 2 },
+        { "kind": "open", "player": 2, "cells": [5], "claimed": 1, "count": 1 },
+        { "kind": "lead", "player": 0 }
+      ],
+      "names": ["Ada", "Ben", "Cy"],
+      "cells": 6,
+      "calls": [
+        { "call": { "key": "commentary_clear_lead", "name": "Ada", "count": 2 }, "priority": 3 }
+      ]
+    },
+    {
+      "name": "a new leader",
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "lead", "player": 1 }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_lead", "name": "Ben" }, "priority": 3 }]
+    },
+    {
+      "name": "the scores draw level",
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "level", "score": 2 }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_level", "score": 2 }, "priority": 3 }]
+    },
+    {
+      "name": "a territory match is won",
+      "plays": [
+        { "kind": "open", "player": 1, "cells": [1], "claimed": 0, "count": 0 },
+        { "kind": "finish", "winner": 0, "score": 4, "team": false }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [
+        {
+          "call": { "key": "commentary_win", "name": "Ada", "score": 4 },
+          "priority": 5,
+          "final": true
+        }
+      ]
+    },
+    {
+      "name": "a territory match ends level",
+      "plays": [{ "kind": "finish", "winner": null, "score": 0, "team": false }],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [{ "call": { "key": "commentary_draw", "score": 0 }, "priority": 5, "final": true }]
+    },
+    {
+      "name": "a collaborative match ends with the team's score",
+      "plays": [
+        { "kind": "open", "player": 0, "cells": [0], "claimed": 0, "count": 0 },
+        { "kind": "finish", "winner": null, "score": 9, "team": true }
+      ],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": [
+        { "call": { "key": "commentary_complete", "score": 9 }, "priority": 5, "final": true }
+      ]
+    },
+    {
+      "name": "a new match in the room is not a play",
+      "plays": [],
+      "names": ["Ada", "Ben"],
+      "cells": 6,
+      "calls": []
+    }
+  ],
   "booth": [
     {
       "name": "a line is held for its reading time, then the screen is clear",
@@ -1585,7 +1727,7 @@
       ]
     },
     {
-      "name": "a more important line interrupts; a lesser one waits its turn",
+      "name": "a more important line waits for the current line to finish",
       "steps": [
         {
           "at": 0,
@@ -1600,18 +1742,24 @@
         {
           "at": 600,
           "say": [{ "text": "Cy hits a void.", "priority": 4 }],
-          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": true }
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": false }
         },
         {
           "at": 800,
-          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": false }
+          "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": false }
         },
-        { "at": 2800, "line": { "text": "Ben passes.", "speech": "Ben passes.", "began": true } },
-        { "at": 3000, "line": { "text": "Ben passes.", "speech": "Ben passes.", "began": false } }
+        {
+          "at": 2800,
+          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": true }
+        },
+        {
+          "at": 3000,
+          "line": { "text": "Cy hits a void.", "speech": "Cy hits a void.", "began": false }
+        }
       ]
     },
     {
-      "name": "a line that waited too long is dropped; of equals the oldest goes first",
+      "name": "a line that waited too long is dropped; newer equal-priority news replaces older news",
       "steps": [
         {
           "at": 0,
@@ -1645,13 +1793,36 @@
         },
         {
           "at": 2200,
-          "line": { "text": "Cy opens a cell.", "speech": "Cy opens a cell.", "began": true }
-        },
-        {
-          "at": 4400,
           "line": { "text": "Ada opens a cell.", "speech": "Ada opens a cell.", "began": true }
         },
+        { "at": 4400, "line": null },
         { "at": 6600, "line": null }
+      ]
+    },
+    {
+      "name": "playback holds the caption; the result waits without expiring",
+      "steps": [
+        {
+          "at": 0,
+          "say": [{ "text": "First", "priority": 1 }],
+          "line": { "text": "First", "speech": "First", "began": true }
+        },
+        {
+          "at": 100,
+          "speaking": true,
+          "say": [{ "text": "Winner", "priority": 5, "final": true }],
+          "line": { "text": "First", "speech": "First", "began": false }
+        },
+        {
+          "at": 10000,
+          "speaking": true,
+          "line": { "text": "First", "speech": "First", "began": false }
+        },
+        {
+          "at": 10001,
+          "speaking": false,
+          "line": { "text": "Winner", "speech": "Winner", "began": true }
+        }
       ]
     }
   ],
