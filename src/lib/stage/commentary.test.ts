@@ -197,15 +197,35 @@ it("allows a negative team result without allowing negative cell counts or inven
     { name: "Ben", score: -1 },
   ];
   expect(
-    commentaryAllowed({ text: "Team finishes with -5 points.", locale: "en" }, players, 320),
+    commentaryAllowed({ text: "Team finishes with -5 points.", locale: "en" }, players, 320, true),
   ).toBe(true);
-  expect(commentaryAllowed({ text: "দলের মোট -৫ পয়েন্ট।", locale: "bn" }, players, 320)).toBe(
-    true,
-  );
-  expect(commentaryAllowed({ text: "Ada opens -5 cells.", locale: "en" }, players, 320)).toBe(
-    false,
-  );
   expect(
-    commentaryAllowed({ text: "Team finishes with -999 points.", locale: "en" }, players, 320),
+    commentaryAllowed({ text: "দলের মোট -৫ পয়েন্ট।", locale: "bn" }, players, 320, true),
+  ).toBe(true);
+  expect(
+    commentaryAllowed({ text: "Ada opens -5 cells.", locale: "en" }, players, 320, false),
   ).toBe(false);
+  expect(
+    commentaryAllowed(
+      { text: "Team finishes with -999 points.", locale: "en" },
+      players,
+      320,
+      true,
+    ),
+  ).toBe(false);
+});
+
+it("allows a finished match its result and no other line", () => {
+  const players = [
+    { name: "Ada", score: 3 },
+    { name: "Ben", score: 1 },
+  ];
+  const allowed = (text: string, finished: boolean) =>
+    commentaryAllowed({ text, locale: "en" }, players, 320, finished);
+  for (const text of ["Ada wins with 3 points.", "Tie for first: 3 points."])
+    expect(allowed(text, true), text).toBe(true);
+  for (const text of ["Ada passes.", "Game on.", "Ada opens 3 cells.", "Ada takes the lead."]) {
+    expect(allowed(text, false), text).toBe(true);
+    expect(allowed(text, true), text).toBe(false);
+  }
 });

@@ -4,27 +4,32 @@ import { spokenNames } from "../../src/lib/stage/spoken-names";
 // Released clients keep these captions until their app update arrives. Accept their speech
 // with the same name/number validation; new clients generate only the current catalog.
 const releasedTemplates = {
-  en: [
-    "We're under way.",
-    "{name} takes {count} cells.",
-    "{name} clears {count} cells in one move.",
-    "{name} finds a {count}.",
-    "Scores level at {score}.",
-    "It ends level at {score}.",
-    "Session over. {score} points.",
-  ],
-  bn: [
-    "স্কোর সমান, {score}।",
-    "{score}-এ সমতায় শেষ।",
-    "সেশন শেষ। {score} পয়েন্ট।",
-    "{name} এক চালে {count}টি সেল খুলেছেন।",
-  ],
+  en: {
+    play: [
+      "We're under way.",
+      "{name} takes {count} cells.",
+      "{name} clears {count} cells in one move.",
+      "{name} finds a {count}.",
+      "Scores level at {score}.",
+    ],
+    result: ["It ends level at {score}.", "Session over. {score} points."],
+  },
+  bn: {
+    play: ["স্কোর সমান, {score}।", "{name} এক চালে {count}টি সেল খুলেছেন।"],
+    result: ["{score}-এ সমতায় শেষ।", "সেশন শেষ। {score} পয়েন্ট।"],
+  },
 };
-/** Only localized commentary templates and the room's own spoken names may incur synthesis. */
+/** The lines that call a result: all a finished match has left to say. */
+const results = ["commentary_win", "commentary_draw", "commentary_complete"];
+/**
+ * Only localized commentary templates and the room's own spoken names may incur synthesis.
+ * A finished match is allowed its result and nothing else.
+ */
 export function commentaryAllowed(
   input: { text: string; locale: string },
   players: { name?: string; score: number }[],
   cells: number,
+  finished: boolean,
 ): boolean {
   if (!["en", "bn"].includes(input.locale) || typeof input.text !== "string") return false;
   const messages = input.locale === "en" ? en : bn;
@@ -34,11 +39,13 @@ export function commentaryAllowed(
   );
   const teamScore = players.reduce((sum, player) => sum + player.score, 0);
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const released = releasedTemplates[input.locale as keyof typeof releasedTemplates];
   const templates = [
     ...Object.entries(messages)
-      .filter(([key]) => key.startsWith("commentary_"))
+      .filter(([key]) => (finished ? results.includes(key) : key.startsWith("commentary_")))
       .map(([, text]) => text),
-    ...releasedTemplates[input.locale as keyof typeof releasedTemplates],
+    ...(finished ? [] : released.play),
+    ...released.result,
   ];
   for (const template of templates) {
     if (typeof template !== "string") continue;

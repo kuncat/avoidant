@@ -832,11 +832,16 @@ export class MatchRoom extends DurableObject<Env> {
             ));
         if (!display && (!actor || this.saved.host !== `host:${actor}`))
           return json({ error: "Host or display authorization required" }, 401);
+        // The result is called after the match is filed; the room's return to its lobby ends it.
         if (
-          this.saved.archived ||
           !this.saved.snapshot.started ||
           !input ||
-          !commentaryAllowed(input, this.saved.snapshot.players, this.saved.snapshot.cells.length)
+          !commentaryAllowed(
+            input,
+            this.saved.snapshot.players,
+            this.saved.snapshot.cells.length,
+            this.saved.snapshot.finished,
+          )
         )
           return json({ error: "Invalid commentary" }, 400);
         return json({ ok: true });

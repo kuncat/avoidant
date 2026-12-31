@@ -974,6 +974,39 @@ test("play again keeps the room, its players and code, and files each match in h
   }
 });
 
+test("a finished match speaks its result and nothing else, until the room plays again", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", { ...territory, hostOnly: true })).json();
+    const screen = await hostSocket(mf, id, headers("a"));
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Bela");
+    const speak = (text) => post(mf, `/matches/${id}/speech`, { text, locale: "en" }, "a");
+    screen.ws.send(JSON.stringify({ kind: "start" }));
+    const final = await playOut(a, b, 0);
+    assert.deepEqual(
+      final.players.map((p) => p.score),
+      [1, 0],
+    );
+    // The match is filed in history as it finishes; the result is called after that.
+    const { matches } = await (
+      await mf.dispatchFetch("https://game.example/history", { headers: headers("a") })
+    ).json();
+    assert.equal(matches.length, 1);
+    assert.equal((await speak("Asha wins with 1 points.")).status, 200);
+    assert.equal(mf.speechCalls(), 1);
+    for (const text of ["Asha passes.", "Game on.", "Asha takes the lead.", "Arbitrary text"])
+      assert.equal((await speak(text)).status, 400, text);
+    assert.equal(mf.speechCalls(), 1);
+    b.ws.send(JSON.stringify({ kind: "again" }));
+    await a.next((m) => m.type === "snapshot" && m.snapshot.play === 1);
+    assert.equal((await speak("Asha wins with 1 points.")).status, 400);
+    for (const socket of [screen, a, b]) socket.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
 test("cached commentary only reaches synthesis for an authorized host or display and valid game text", async () => {
   const mf = runtime();
   try {
