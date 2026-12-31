@@ -81,7 +81,7 @@ dependencies = [
 name = "avoidant-competitive"
 version = "0.1.0"
 dependencies = [
- "rand 0.9.5",
+ "rand 0.10.3",
  "rand_chacha",
  "serde",
  "serde_json",
