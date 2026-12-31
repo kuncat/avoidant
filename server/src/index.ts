@@ -3,6 +3,7 @@ import { commentaryAllowed } from "./speech";
 import { inputBody } from "../../../kuncat.com/multiplayer/room/body";
 import { directory, openGames, publish, metric } from "../../../kuncat.com/multiplayer/server";
 import { authorizePlayer, type GameAccess } from "../../../kuncat.com/multiplayer/room/access";
+import { nameAllowed } from "../../../kuncat.com/multiplayer/room/names";
 /** Released: any account joins; hosting needs the Games subscription. */
 const AVOIDANT_ACCESS: GameAccess = {
   game: "Avoidant",
@@ -18,6 +19,8 @@ import { rules, type Result, type Snapshot } from "./rules";
 
 interface Env extends HistoryEnv {
   SPEECH?: SpeechService;
+  /** The Accounts service's private entrypoint that records one player's report of another. */
+  PLAYER_REPORTS?: Fetcher;
   MATCHES: DurableObjectNamespace<MatchRoom>;
   INVITATIONS?: {
     registerTV(session: string, claim: string, expires: number): Promise<{ url: string }>;
@@ -475,7 +478,8 @@ export default {
             !input.name.trim() ||
             [...input.name.trim()].length > 32 ||
             // eslint-disable-next-line no-control-regex -- Player names must exclude control characters.
-            /[\u0000-\u001f\u007f-\u009f]/u.test(input.name))
+            /[\u0000-\u001f\u007f-\u009f]/u.test(input.name) ||
+            !nameAllowed(input.name))
         )
           return reply({ error: "Invalid player name" }, 400);
         if (input.host !== undefined && typeof input.host !== "boolean")
@@ -694,6 +698,39 @@ export class MatchRoom extends DurableObject<Env> {
     this.broadcast();
     return null;
   }
+  /** A removed player's pending tickets open nothing and their screens are told and closed.
+   * Released clients ignore the message; any close but 1000 makes them reconnect, where the
+   * refusal is final. */
+  private async expel(actor: string) {
+    const tickets = await this.ctx.storage.list<{ actor: string }>({ prefix: "ticket:" });
+    const theirs = [...tickets].filter(([, ticket]) => ticket.actor === actor).map(([key]) => key);
+    if (theirs.length) await this.ctx.storage.delete(theirs);
+    for (const ws of this.ctx.getWebSockets())
+      if ((ws.deserializeAttachment() as Attachment).actor === actor) {
+        // Told before the close: a close can reach a screen late.
+        ws.send(JSON.stringify({ type: "removed" }));
+        ws.close(4003, "Removed");
+      }
+  }
+  /** A report of `player` by `actor`, with both accounts and the name the room showed; the
+   * reporter sends only an id it was shown. Undefined when there is nobody to report. */
+  private report(actor: string, player: string) {
+    const saved = this.saved!;
+    const reporter = actor.replace(/^host:/, "");
+    const seat = saved.snapshot.players.findIndex((p) => p.id === player && !p.removed);
+    const member = actor === saved.host || saved.snapshot.players.some((p) => p.id === actor);
+    if (seat < 0 || !member || player === reporter) return undefined;
+    return {
+      id: crypto.randomUUID(),
+      game: "avoidant",
+      room: saved.id ?? this.ctx.id.toString(),
+      seat: String(seat + 1),
+      // A player who typed no name is shown by seat number.
+      name: saved.snapshot.players[seat].name || `Player ${seat + 1}`,
+      reported: player,
+      reporter,
+    };
+  }
   private broadcast() {
     const payload = JSON.stringify({
       type: "snapshot",
@@ -702,6 +739,8 @@ export class MatchRoom extends DurableObject<Env> {
       neighbors: catalog[this.saved!.map].neighbors,
     });
     for (const ws of this.ctx.getWebSockets()) {
+      // A socket the room has closed takes no more snapshots.
+      if (ws.readyState !== WebSocket.OPEN) continue;
       try {
         ws.send(payload);
       } catch {
@@ -1020,6 +1059,8 @@ export class MatchRoom extends DurableObject<Env> {
     });
   }
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    // A report is sent to the Accounts service once the room's lock is released.
+    let report: object | undefined;
     await this.ctx.blockConcurrencyWhile(async () => {
       const a = ws.deserializeAttachment() as Attachment;
       if (!this.saved || Date.now() > a.expires) {
@@ -1050,6 +1091,23 @@ export class MatchRoom extends DurableObject<Env> {
           if (error) ws.send(JSON.stringify({ type: "error", error }));
           return;
         }
+        if (input.kind === "report" && typeof input.player === "string") {
+          report = this.report(a.actor, input.player);
+          if (!report) ws.send(JSON.stringify({ type: "error", error: "Cannot report player" }));
+          return;
+        }
+        if (input.kind === "remove" && typeof input.player === "string") {
+          const command = { kind: "remove", actor: a.actor, player: input.player, now: Date.now() };
+          const result = await rules(this.saved.state, command);
+          await this.persist(result, command);
+          if (result.error) {
+            ws.send(JSON.stringify({ type: "error", error: result.error }));
+            return;
+          }
+          await this.expel(input.player);
+          this.broadcast();
+          return;
+        }
         let command: unknown;
         if (input.kind === "start") command = { kind: "start", actor: a.actor, now: Date.now() };
         else if (
@@ -1073,6 +1131,25 @@ export class MatchRoom extends DurableObject<Env> {
         ws.send(JSON.stringify({ type: "error", error: "Invalid action" }));
       }
     });
+    if (!report) return;
+    let recorded = false;
+    try {
+      const response = await this.environment.PLAYER_REPORTS?.fetch("https://internal/report", {
+        method: "POST",
+        body: JSON.stringify(report),
+        signal: AbortSignal.timeout(5000),
+      });
+      recorded = response?.ok === true;
+    } catch {
+      /* Told to the reporter below. */
+    }
+    ws.send(
+      JSON.stringify(
+        recorded
+          ? { type: "reported", player: (report as { reported: string }).reported }
+          : { type: "error", error: "Report not recorded; try again" },
+      ),
+    );
   }
   webSocketClose(ws: WebSocket, code: number, reason: string) {
     ws.close(code, reason);

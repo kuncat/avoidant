@@ -85,6 +85,8 @@ export interface MatchSnapshot {
     voids: number;
     sequence: number;
     cumulativeMs: number;
+    /** The host removed this player mid-match: the seat stays, without a name or a turn. */
+    removed?: boolean;
   }[];
   cells: { revealed: boolean; isVoid?: boolean; count?: number; owner: number | null }[];
 }

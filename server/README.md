@@ -206,3 +206,15 @@ finished match is filed in history, then the room returns to its lobby under the
 and sharing code with the players whose sockets are open, on a new board. `snapshot.play`
 counts these returns. Each match has its own history record and replay; the first keeps the
 room's id.
+
+The host (the hosting screen, or else the first player still in the room) sends
+`{"kind": "remove", "player": <account id>}`. Before the match starts the player leaves the
+list; after it the seat stays in the snapshot as `"removed": true` with no name and no turn,
+so seat numbers and colors do not move. The removed account's unused tickets are void, its
+sockets receive `{"type": "removed"}` and close with 4003, and `/connect` refuses it with
+"Removed from this game". Any player or the hosting screen sends
+`{"kind": "report", "player": <account id>}` about another player who has not been removed;
+the room sends the match id, seat, name and both account ids to the Accounts service's
+`PlayerReports` entrypoint (binding `PLAYER_REPORTS`) and answers
+`{"type": "reported", "player"}` or an `error`. `/connect` refuses a name with a listed word
+(the room kit's `kuncat.com/multiplayer/room/names.ts`) as "Invalid player name".

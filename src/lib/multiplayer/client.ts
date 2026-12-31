@@ -8,6 +8,8 @@ export class MatchClient {
   private finished = false;
   private retry?: ReturnType<typeof setTimeout>;
   private retryCount = 0;
+  /** Reports the server has yet to answer, oldest first: it answers them in order. */
+  private reports: { resolve: () => void; reject: (error: Error) => void }[] = [];
   /** The room closed after its last match; it takes no further requests. */
   onended?: () => void;
   constructor(
@@ -43,6 +45,21 @@ export class MatchClient {
       this.socket = new WebSocket(url);
       this.socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
+        if (message.type === "removed") {
+          // The host removed this player: the room takes them back at no time.
+          this.stopped = true;
+          clearTimeout(this.retry);
+          this.report(m.players_removed());
+          return;
+        }
+        if (message.type === "reported") {
+          this.reports.shift()?.resolve();
+          return;
+        }
+        if (message.type === "error" && /report/i.test(message.error) && this.reports.length) {
+          this.reports.shift()!.reject(new Error(message.error));
+          return;
+        }
         if (message.type === "error") {
           this.pending = undefined;
           if (message.error !== "Cell unavailable") this.report(message.error);
@@ -64,6 +81,8 @@ export class MatchClient {
         if (this.pending) this.socket?.send(JSON.stringify(this.pending));
       };
       this.socket.onclose = (event) => {
+        for (const waiting of this.reports.splice(0))
+          waiting.reject(new Error(m.error_connection_interrupted()));
         if (this.stopped) return;
         if (this.finished) {
           this.onended?.();
@@ -119,6 +138,19 @@ export class MatchClient {
   /** Returns a finished match to its lobby with the players still connected. */
   again() {
     if (!this.spectatorCapability) this.send({ kind: "again" });
+  }
+  /** Takes a player out of the room for good. Only the host's is acted on. */
+  remove(player: string) {
+    if (!this.spectatorCapability) this.send({ kind: "remove", player });
+  }
+  /** Reports a player for review; resolves once the report is recorded. */
+  reportPlayer(player: string) {
+    return new Promise<void>((resolve, reject) => {
+      if (this.spectatorCapability || this.socket?.readyState !== WebSocket.OPEN)
+        return reject(new Error(m.error_connection_interrupted()));
+      this.reports.push({ resolve, reject });
+      this.send({ kind: "report", player });
+    });
   }
   move(sequence: number, action: unknown) {
     if (this.spectatorCapability || this.pending) return;

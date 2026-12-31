@@ -17,6 +17,7 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
   if (!databases.has(key)) databases.set(key, database());
   const pg = databases.get(key);
   let speechCalls = 0;
+  const reports = [];
   const mf = new Miniflare({
     modules: [
       { type: "ESModule", path: resolve("dist/index.js") },
@@ -36,6 +37,10 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
       ACCOUNT_API: "https://accounts.example",
     },
     serviceBindings: {
+      PLAYER_REPORTS: async (request) => {
+        reports.push(await request.json());
+        return Response.json({ outcome: "recorded" });
+      },
       SPEECH: async (request) => {
         speechCalls++;
         const input = await request.json();
@@ -74,6 +79,7 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
     }
   };
   mf.speechCalls = () => speechCalls;
+  mf.reports = () => reports;
   return mf;
 }
 const TV_CREDENTIAL = `TV ABCDEFGH.${"0a".repeat(32)}`;
@@ -1064,6 +1070,148 @@ test("cached commentary only reaches synthesis for an authorized host or display
     a.ws.close();
     b.ws.close();
     screen.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+/** Resolves with the close event of a socket the server ends. */
+const closed = (ws) => new Promise((resolve) => ws.addEventListener("close", resolve));
+
+test("the first player removes another from the lobby for good; a listed word is no name", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", territory)).json();
+    assert.equal((await post(mf, `/matches/${id}/connect`, { name: "shit" }, "b")).status, 400);
+    assert.equal((await post(mf, `/matches/${id}/connect`, { name: "S.H.I.T" }, "b")).status, 400);
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Rude name");
+    const c = await connect(mf, id, "c", "Cy");
+    const lobby = (await a.next((m) => m.type === "snapshot" && m.snapshot.players.length === 3))
+      .snapshot;
+    const [first, rude] = lobby.players.map((p) => p.id);
+    // A ticket the removed player had not used yet opens nothing afterwards.
+    const spare = await (await post(mf, `/matches/${id}/connect`, {}, "b")).json();
+    const gone = closed(b.ws);
+
+    c.ws.send(JSON.stringify({ kind: "remove", player: rude }));
+    assert.equal((await c.next((m) => m.type === "error")).error, "Cannot remove player");
+    a.ws.send(JSON.stringify({ kind: "remove", player: first }));
+    assert.equal((await a.next((m) => m.type === "error")).error, "Cannot remove player");
+    a.ws.send(JSON.stringify({ kind: "remove", player: rude }));
+    const after = (await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 2))
+      .snapshot;
+    assert.deepEqual(
+      after.players.map((p) => p.name),
+      ["Asha", "Cy"],
+    );
+    assert.deepEqual(await b.next((m) => m.type === "removed"), { type: "removed" });
+    const event = await gone;
+    assert.equal(event.code, 4003);
+    assert.equal(event.reason, "Removed");
+    const late = await mf.dispatchFetch(
+      `https://game.example/matches/${id}/socket?ticket=${spare.ticket}`,
+      { headers: { Origin: "https://games.example", Upgrade: "websocket" } },
+    );
+    assert.equal(late.status, 401);
+    // Released clients stop on a refused connection and show its words.
+    const refused = await post(mf, `/matches/${id}/connect`, { name: "Other name" }, "b");
+    assert.equal(refused.status, 409);
+    assert.deepEqual(await refused.json(), { error: "Removed from this game" });
+    a.ws.close();
+    c.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a player reports another by seat; mid-match removal keeps every seat where it was", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", territory)).json();
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Rude name");
+    const c = await connect(mf, id, "c", "Cy");
+    a.ws.send(JSON.stringify({ kind: "start" }));
+    const started = (await c.next((m) => m.type === "snapshot" && m.snapshot.started)).snapshot;
+    const [first, rude, third] = started.players.map((p) => p.id);
+
+    c.ws.send(JSON.stringify({ kind: "report", player: rude }));
+    assert.deepEqual(await c.next((m) => m.type === "reported"), {
+      type: "reported",
+      player: rude,
+    });
+    const [{ id: report, ...sent }] = mf.reports();
+    assert.match(report, /^[0-9a-f-]{36}$/);
+    assert.deepEqual(sent, {
+      game: "avoidant",
+      room: id,
+      seat: "2",
+      name: "Rude name",
+      reported: rude,
+      reporter: third,
+    });
+    // Nobody reports themselves or someone who is not in the room.
+    for (const player of [third, crypto.randomUUID()]) {
+      c.ws.send(JSON.stringify({ kind: "report", player }));
+      assert.equal((await c.next((m) => m.type === "error")).error, "Cannot report player");
+    }
+    assert.equal(mf.reports().length, 1);
+
+    a.ws.send(JSON.stringify({ kind: "remove", player: rude }));
+    const after = (
+      await c.next((m) => m.type === "snapshot" && m.snapshot.players[1].removed === true)
+    ).snapshot;
+    assert.deepEqual(
+      after.players.map((p) => [p.id, p.name]),
+      [
+        [first, "Asha"],
+        [rude, ""],
+        [third, "Cy"],
+      ],
+    );
+    // Their screen is told at once, and gets nothing after that.
+    assert.deepEqual(await b.next((m) => m.type === "removed"), { type: "removed" });
+    assert.equal((await post(mf, `/matches/${id}/connect`, {}, "b")).status, 409);
+    // A removed seat cannot be reported: it shows no name.
+    c.ws.send(JSON.stringify({ kind: "report", player: rude }));
+    assert.equal((await c.next((m) => m.type === "error")).error, "Cannot report player");
+    a.ws.close();
+    c.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a TV that hosts without a seat removes and reports as its account", async () => {
+  const mf = runtime();
+  try {
+    const from = { Authorization: TV_CREDENTIAL, "Content-Type": "application/json" };
+    const created = await mf.dispatchFetch("https://game.example/matches", {
+      method: "POST",
+      headers: from,
+      body: JSON.stringify({ ...territory, hostOnly: true }),
+    });
+    const { id } = await created.json();
+    const tv = await hostSocket(mf, id, from);
+    const b = await connect(mf, id, "b", "Rude name");
+    const c = await connect(mf, id, "c", "Cy");
+    const [rude] = (
+      await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 2)
+    ).snapshot.players.map((p) => p.id);
+    tv.ws.send(JSON.stringify({ kind: "report", player: rude }));
+    tv.ws.send(JSON.stringify({ kind: "remove", player: rude }));
+    await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 1);
+    // The report was taken before the removal and is recorded once the room's lock is free.
+    for (let waited = 0; !mf.reports().length && waited < 5000; waited += 10)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.deepEqual(tv.errors, []);
+    assert.equal(mf.reports().length, 1);
+    assert.match(mf.reports()[0].reporter, /^[0-9a-f-]{36}$/);
+    assert.notEqual(mf.reports()[0].reporter, rude);
+    b.ws.close();
+    c.ws.close();
+    tv.ws.close();
   } finally {
     await mf.dispose();
   }

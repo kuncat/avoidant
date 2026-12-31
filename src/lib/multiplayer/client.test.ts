@@ -170,3 +170,45 @@ it("says when a finished room closed, and reconnects again once another match be
     vi.useRealTimers();
   }
 });
+
+it("removes and reports a player, and hears when its own player was removed", async () => {
+  const sockets = fakeSockets();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+  const report = vi.fn();
+  const client = new MatchClient(config, "match", "me", vi.fn(), report, () => "Name");
+  await client.connect();
+  const say = (value: unknown) => sockets[0].onmessage!({ data: JSON.stringify(value) });
+
+  const reported = client.reportPlayer("rude");
+  const refused = client.reportPlayer("ghost");
+  client.remove("rude");
+  expect(sockets[0].sent.map((text) => JSON.parse(text))).toEqual([
+    { kind: "report", player: "rude" },
+    { kind: "report", player: "ghost" },
+    { kind: "remove", player: "rude" },
+  ]);
+  say({ type: "reported", player: "rude" });
+  await reported;
+  // A refusal answers the oldest report still waiting, and is not shown as a game error.
+  say({ type: "error", error: "Cannot report player" });
+  await expect(refused).rejects.toThrow("Cannot report player");
+  expect(report).not.toHaveBeenCalled();
+
+  // The host removed this player: said once, and the client stays away.
+  say({ type: "removed" });
+  sockets[0].onclose!({ code: 4003 });
+  expect(report).toHaveBeenCalledTimes(1);
+  expect(report).toHaveBeenCalledWith("The host removed you from the game.");
+  expect(sockets).toHaveLength(1);
+});
+
+it("a report that the socket never answered fails when the connection is lost", async () => {
+  const sockets = fakeSockets();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+  const client = new MatchClient(config, "match", "me", vi.fn(), vi.fn(), () => "Name");
+  await client.connect();
+  const waiting = client.reportPlayer("rude");
+  sockets[0].onclose!({ code: 1006 });
+  await expect(waiting).rejects.toThrow();
+  client.close();
+});

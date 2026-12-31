@@ -277,5 +277,11 @@
   "voice_missing": "No {language} voice",
   "spoken_player": "Player {number}",
   "label_no_limit": "No limit",
-  "commentary_clear_lead": "{name} clears {count} cells and takes the lead."
+  "commentary_clear_lead": "{name} clears {count} cells and takes the lead.",
+  "players_title": "Players",
+  "players_remove": "Remove",
+  "players_report": "Report",
+  "players_reported": "Reported",
+  "players_removed": "The host removed you from the game.",
+  "players_removed_tag": "Removed"
 }

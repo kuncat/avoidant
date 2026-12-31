@@ -268,5 +268,11 @@
   "voice_missing": "{language} কণ্ঠ নেই",
   "spoken_player": "খেলোয়াড় {number}",
   "label_no_limit": "সীমা নেই",
-  "commentary_clear_lead": "{name} {count}টি সেল খুলে এগিয়ে গেলেন।"
+  "commentary_clear_lead": "{name} {count}টি সেল খুলে এগিয়ে গেলেন।",
+  "players_title": "খেলোয়াড়",
+  "players_remove": "সরান",
+  "players_report": "রিপোর্ট করুন",
+  "players_reported": "রিপোর্ট করা হয়েছে",
+  "players_removed": "হোস্ট আপনাকে খেলা থেকে সরিয়ে দিয়েছেন।",
+  "players_removed_tag": "সরানো হয়েছে"
 }

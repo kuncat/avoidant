@@ -48,6 +48,9 @@ pub struct Player {
     #[serde(default)]
     pub cumulative_ms: u64,
     pub last_action: Option<u64>,
+    /// Removed by the host after the match started: the seat stays so indices hold.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub removed: bool,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -79,6 +82,9 @@ pub struct Match {
     /// Matches this room has returned to its lobby from.
     #[serde(default)]
     play: u32,
+    /// Accounts the host removed. They never rejoin this room.
+    #[serde(default)]
+    removed: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -180,6 +186,7 @@ impl Match {
             accounted_at: None,
             host: None,
             play: 0,
+            removed: Vec::new(),
         };
         if host_only {
             game.host = Some(creator);
@@ -198,7 +205,7 @@ impl Match {
             return Err("Cannot play again".into());
         }
         self.players
-            .retain(|p| p.id == actor || present.contains(&p.id));
+            .retain(|p| !p.removed && (p.id == actor || present.contains(&p.id)));
         for player in &mut self.players {
             player.score = 0;
             player.claims = 0;
@@ -225,7 +232,62 @@ impl Match {
         Ok(())
     }
 
+    /// The host, or the first seated player, takes a player out of the room for good. Before the
+    /// start the seat goes; after it the seat stays, without its name, and is passed over.
+    pub fn remove(&mut self, actor: &str, target: &str, now: u64) -> Result<(), String> {
+        let may = self.host.as_deref() == Some(actor)
+            || self
+                .players
+                .first()
+                .is_some_and(|p| p.id == actor && !p.removed);
+        let Some(index) = self.players.iter().position(|p| p.id == target) else {
+            return Err("Cannot remove player".into());
+        };
+        if !may || actor == target {
+            return Err("Cannot remove player".into());
+        }
+        if self.players[index].removed {
+            return Ok(());
+        }
+        self.removed.push(target.into());
+        if !self.started {
+            self.players.remove(index);
+        } else {
+            self.players[index].removed = true;
+            self.players[index].name.clear();
+            if !self.finished {
+                if self.active() == 0 {
+                    self.finished = true;
+                    self.finished_at = Some(now.min(self.deadline));
+                } else if self.options.turn_based && self.turn == index {
+                    self.pass_turn();
+                    self.turn_deadline = self.options.turn_seconds.map_or(0, |s| now + s * 1000);
+                }
+            }
+        }
+        self.revision += 1;
+        Ok(())
+    }
+
+    /// Players still in the match.
+    fn active(&self) -> usize {
+        self.players.iter().filter(|p| !p.removed).count()
+    }
+
+    /// The turn moves to the next player still in the match.
+    fn pass_turn(&mut self) {
+        for _ in 0..self.players.len() {
+            self.turn = (self.turn + 1) % self.players.len();
+            if !self.players[self.turn].removed {
+                return;
+            }
+        }
+    }
+
     pub fn join(&mut self, id: String) -> Result<(), String> {
+        if self.removed.contains(&id) {
+            return Err("Removed from this game".into());
+        }
         if self.players.iter().any(|p| p.id == id) {
             return Ok(());
         }
@@ -246,6 +308,7 @@ impl Match {
             sequence: 0,
             cumulative_ms: 0,
             last_action: None,
+            removed: false,
         });
         self.revision += 1;
         Ok(())
@@ -331,7 +394,7 @@ impl Match {
         if self.options.turn_based {
             self.players[self.turn].cumulative_ms += elapsed;
         } else {
-            for player in &mut self.players {
+            for player in self.players.iter_mut().filter(|p| !p.removed) {
                 player.cumulative_ms += elapsed;
             }
         }
@@ -351,10 +414,10 @@ impl Match {
                 self.account_time(self.turn_deadline);
                 self.passes += 1;
                 let ended = self.turn_deadline;
-                self.turn = (self.turn + 1) % self.players.len();
+                self.pass_turn();
                 self.turn_deadline += seconds * 1000;
                 self.revision += 1;
-                if self.passes >= self.players.len() {
+                if self.passes >= self.active() {
                     self.finished = true;
                     self.finished_at = Some(ended);
                     return;
@@ -380,7 +443,7 @@ impl Match {
         let p = self
             .players
             .iter()
-            .position(|p| p.id == actor)
+            .position(|p| p.id == actor && !p.removed)
             .ok_or("Not a player")?;
         if sequence <= self.players[p].sequence {
             return Ok(());
@@ -457,9 +520,9 @@ impl Match {
         }
         self.players[p].sequence = sequence;
         self.players[p].last_action = Some(now);
-        self.turn = (self.turn + 1) % self.players.len();
+        self.pass_turn();
         self.turn_deadline = self.options.turn_seconds.map_or(0, |s| now + s * 1000);
-        self.finished = self.passes >= self.players.len()
+        self.finished = self.passes >= self.active()
             || (0..self.voids.len()).all(|i| {
                 self.voids[i]
                     || if self.options.mode != Mode::Territory {
@@ -591,6 +654,11 @@ enum Command {
     Tick {
         now: u64,
     },
+    Remove {
+        actor: String,
+        player: String,
+        now: u64,
+    },
 }
 
 /// This return value contains PRIVATE state. Only `snapshot` may leave the server.
@@ -652,6 +720,10 @@ fn run(state: &str, command: &str) -> Result<String, String> {
                 Command::Tick { now } => {
                     g.tick(now);
                     Ok(())
+                }
+                Command::Remove { actor, player, now } => {
+                    g.tick(now);
+                    g.remove(&actor, &player, now)
                 }
                 Command::Again {
                     actor,
@@ -895,6 +967,149 @@ mod tests {
         g.join("b".into()).unwrap();
         g.start("a", 1000).unwrap();
         g
+    }
+    fn lobby_of_three(turns: bool) -> Match {
+        let graph = (0..32).map(|i| vec![(i + 31) % 32, (i + 1) % 32]).collect();
+        let mut g = Match::new(
+            graph,
+            0.1,
+            [42; 32],
+            Options {
+                match_minutes: 20,
+                turn_seconds: Some(30),
+                mode: Mode::Territory,
+                bordering: false,
+                flood_limit: Some(0),
+                turn_based: turns,
+            },
+            "a".into(),
+            false,
+        )
+        .unwrap();
+        g.join_named("b".into(), Some("Rude name".into())).unwrap();
+        g.join("c".into()).unwrap();
+        g
+    }
+    #[test]
+    fn the_host_removes_a_player_from_the_lobby_for_good() {
+        let mut g = lobby_of_three(false);
+        let revision = g.revision;
+        assert_eq!(g.remove("b", "c", 500), Err("Cannot remove player".into()));
+        assert_eq!(g.remove("a", "a", 500), Err("Cannot remove player".into()));
+        assert_eq!(g.remove("a", "z", 500), Err("Cannot remove player".into()));
+        g.remove("a", "b", 500).unwrap();
+        assert_eq!(
+            g.players.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(),
+            ["a", "c"]
+        );
+        assert!(g.revision > revision);
+        assert_eq!(
+            g.join_named("b".into(), Some("Other name".into())),
+            Err("Removed from this game".into())
+        );
+        // The place is free for someone else, and the match starts without them.
+        g.join("d".into()).unwrap();
+        g.start("a", 1000).unwrap();
+        assert_eq!(g.players.len(), 3);
+    }
+    #[test]
+    fn a_player_removed_mid_match_keeps_the_seat_index_and_loses_the_turn() {
+        let mut g = lobby_of_three(true);
+        g.start("a", 1000).unwrap();
+        let cell = g.voids.iter().position(|&v| !v).unwrap();
+        g.act("a", 1, Action::Select { cell }, 2000).unwrap();
+        assert_eq!(g.turn, 1);
+        g.remove("a", "b", 3000).unwrap();
+        // Seats are indices into owners and turns: nobody moves.
+        assert_eq!(g.players.len(), 3);
+        assert!(g.players[1].removed);
+        assert_eq!(g.players[1].name, "");
+        assert_eq!(g.owners[cell], Some(0));
+        assert_eq!(g.turn, 2);
+        assert_eq!(g.turn_deadline, 33_000);
+        assert_eq!(
+            g.act("b", 1, Action::Pass, 4000),
+            Err("Not a player".into())
+        );
+        assert_eq!(g.join("b".into()), Err("Removed from this game".into()));
+        // Turns pass over the removed seat.
+        g.act("c", 1, Action::Pass, 4000).unwrap();
+        assert_eq!(g.turn, 0);
+        assert!(!g.finished);
+        // A pass and a timeout from the two players left are a full round: the match ends.
+        g.tick(4000 + 30_000);
+        assert!(g.finished);
+        let snapshot = serde_json::to_value(g.snapshot()).unwrap();
+        assert_eq!(snapshot["players"][1]["removed"], true);
+        assert!(snapshot["players"][0].get("removed").is_none());
+    }
+    #[test]
+    fn a_seatless_host_removes_the_first_player_who_then_controls_nothing() {
+        let graph: Vec<Vec<usize>> = (0..32).map(|i| vec![(i + 31) % 32, (i + 1) % 32]).collect();
+        let mut g = Match::new(
+            graph,
+            0.1,
+            [42; 32],
+            Options {
+                match_minutes: 20,
+                turn_seconds: Some(30),
+                mode: Mode::Territory,
+                bordering: false,
+                flood_limit: Some(0),
+                turn_based: true,
+            },
+            "host:tv".into(),
+            true,
+        )
+        .unwrap();
+        for id in ["a", "b", "c"] {
+            g.join(id.into()).unwrap();
+        }
+        g.start("host:tv", 1000).unwrap();
+        assert_eq!(g.turn, 0);
+        g.remove("host:tv", "a", 2000).unwrap();
+        assert_eq!(g.turn, 1);
+        assert_eq!(g.remove("a", "b", 3000), Err("Cannot remove player".into()));
+        // Removing the same player again changes nothing.
+        let revision = g.revision;
+        g.remove("host:tv", "a", 3000).unwrap();
+        assert_eq!(g.revision, revision);
+    }
+    #[test]
+    fn play_again_leaves_out_removed_players_and_still_refuses_them() {
+        let mut g = lobby_of_three(false);
+        g.start("a", 1000).unwrap();
+        g.remove("a", "b", 2000).unwrap();
+        g.tick(g.deadline);
+        assert!(g.finished);
+        let present = ["a".to_string(), "b".to_string(), "c".to_string()];
+        g.again("a", [7; 32], &present).unwrap();
+        assert_eq!(
+            g.players.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(),
+            ["a", "c"]
+        );
+        assert_eq!(g.join("b".into()), Err("Removed from this game".into()));
+    }
+    #[test]
+    fn removal_is_a_command_and_matches_saved_before_it_still_load() {
+        let g = lobby_of_three(false);
+        let mut saved: serde_json::Value = serde_json::to_value(&g).unwrap();
+        saved.as_object_mut().unwrap().remove("removed");
+        let result = run(
+            &saved.to_string(),
+            &serde_json::json!({"kind":"remove", "actor":"a", "player":"b", "now":500}).to_string(),
+        )
+        .unwrap();
+        let result: serde_json::Value = serde_json::from_str(&result).unwrap();
+        assert!(result["error"].is_null());
+        assert_eq!(result["snapshot"]["players"].as_array().unwrap().len(), 2);
+        let refused = run(
+            result["state"].as_str().unwrap(),
+            &serde_json::json!({"kind":"join", "actor":"b", "name":"B", "now":600}).to_string(),
+        )
+        .unwrap();
+        let refused: serde_json::Value = serde_json::from_str(&refused).unwrap();
+        assert_eq!(refused["error"], "Removed from this game");
     }
     #[test]
     fn starts_are_only_revealed_when_bordering_is_enabled() {

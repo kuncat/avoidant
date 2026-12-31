@@ -18,6 +18,7 @@
   import { revealSweep } from "$lib/multiplayer/reveal";
   import { stageSubdivisions } from "$lib/stage/budget";
   import { MatchClient } from "$lib/multiplayer/client";
+  import PlayersPanel from "./PlayersPanel.svelte";
   import { forgetMatch, rememberMatch } from "$lib/multiplayer/current-match";
   import {
     PLAYER_COLORS,
@@ -191,8 +192,20 @@
   );
   let player = $derived(snapshot?.players.find((p) => p.id === account?.id));
   function displayName(index: number) {
-    return snapshot?.players[index]?.name || m.default_player_name();
+    const seat = snapshot?.players[index];
+    return seat?.removed ? m.players_removed_tag() : seat?.name || m.default_player_name();
   }
+  /** The players panel: the other people here, to report or, as host, remove. */
+  let playersOpen = $state(false);
+  let others = $derived(
+    (snapshot?.players ?? [])
+      .map((p, index) => ({ id: p.id, name: displayName(index), removed: p.removed }))
+      .filter((p) => !p.removed && p.id !== account?.id),
+  );
+  // The host is the screen that hosts without a seat, or else the first player still here.
+  let hosting = $derived(
+    !!host || (!!account && snapshot?.players.find((p) => !p.removed)?.id === account.id),
+  );
   let myIndex = $derived(snapshot?.players.findIndex((p) => p.id === account?.id) ?? -1);
   let canPlay = $derived(
     !display &&
@@ -544,6 +557,9 @@
               >{m.action_play_again()}</button
             >
           {/if}
+          {#if others.length && (!display || host)}
+            <button class="btn" onclick={() => (playersOpen = true)}>{m.players_title()}</button>
+          {/if}
           <button class="btn btn-error" onclick={leave}>{m.action_exit()}</button>
         </div>
       </div>
@@ -698,4 +714,12 @@
       </Canvas>
     </div>
   {/if}
+  <PlayersPanel
+    bind:open={playersOpen}
+    players={others}
+    host={hosting}
+    onremove={(id) => client?.remove(id)}
+    onreport={(id) =>
+      client?.reportPlayer(id) ?? Promise.reject(new Error(m.error_connection_interrupted()))}
+  />
 </div>

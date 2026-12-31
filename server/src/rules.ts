@@ -48,6 +48,8 @@ export interface Snapshot {
     voids: number;
     sequence: number;
     cumulativeMs: number;
+    /** Removed by the host after the start: the seat stays, without its name. */
+    removed?: boolean;
   }[];
   cells: { revealed: boolean; isVoid?: boolean; count?: number; owner: number | null }[];
 }
