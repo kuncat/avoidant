@@ -215,6 +215,24 @@ sockets receive `{"type": "removed"}` and close with 4003, and `/connect` refuse
 "Removed from this game". Any player or the hosting screen sends
 `{"kind": "report", "player": <account id>}` about another player who has not been removed;
 the room sends the match id, seat, name and both account ids to the Accounts service's
-`PlayerReports` entrypoint (binding `PLAYER_REPORTS`) and answers
-`{"type": "reported", "player"}` or an `error`. `/connect` refuses a name with a listed word
-(the room kit's `kuncat.com/multiplayer/room/names.ts`) as "Invalid player name".
+`PlayerSafety` entrypoint (the required binding `PLAYER_SAFETY`, called through the room kit's
+`kuncat.com/multiplayer/room/safety.ts`) and answers `{"type": "reported", "player"}` or an
+`error`. `/connect` refuses a name with a listed word (the room kit's
+`kuncat.com/multiplayer/room/names.ts`) as "Invalid player name".
+
+Whoever may report a player may block them, with `{"kind": "block", "player": <account id>}`.
+The room sends both account ids and the name the blocked player shows to the same entrypoint
+and answers `{"type": "blocked", "player"}`, or the `error` "Cannot block player" or "Block not
+recorded; try again". The host's recorded block then removes the player exactly as `remove`
+does. Anyone else's changes nothing in the match in play, and a block that was not recorded
+removes nobody.
+
+An account is newly seated only after the entrypoint's `/admit` allows it beside the host's
+account and every account in the match, and makes a match only after it is allowed alone.
+`/connect` and `POST /matches` answer a ban with 403 "This account can't play with others", and
+`/connect` answers a block in either direction with 403 "You can't join this game", which does
+not say who blocked whom. When the entrypoint gives no answer they answer 503 "Try again" and
+nobody is seated. An account already seated, and the hosting screen, return without a check.
+The Worker asks, never the room inside its storage lock; the room seats the account only if
+the answer was about exactly the accounts it holds then, and otherwise has the Worker ask
+again.

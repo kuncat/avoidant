@@ -2,7 +2,7 @@ import { test as nodeTest, after } from "node:test";
 const test = (name, run) => nodeTest(name, { timeout: 15_000 }, run);
 import assert from "node:assert/strict";
 import { replay } from "../scripts/replay.mjs";
-import { database } from "./local-database.mjs";
+import { database, actorId } from "./local-database.mjs";
 const databases = new Map();
 after(async () => {
   for (const pg of databases.values()) await (await pg).db.close();
@@ -18,6 +18,15 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
   const pg = databases.get(key);
   let speechCalls = 0;
   const reports = [];
+  const blocks = [];
+  const admits = [];
+  // The Accounts service's player-safety entrypoint: tests replace `admit` and `block`.
+  const safety = {
+    /** Answers whether `account` may be seated with `others`. */
+    admit: () => Response.json({ refusal: null }),
+    /** Whether a block is recorded. */
+    block: true,
+  };
   const mf = new Miniflare({
     modules: [
       { type: "ESModule", path: resolve("dist/index.js") },
@@ -37,8 +46,18 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
       ACCOUNT_API: "https://accounts.example",
     },
     serviceBindings: {
-      PLAYER_REPORTS: async (request) => {
-        reports.push(await request.json());
+      PLAYER_SAFETY: async (request) => {
+        const path = new URL(request.url).pathname;
+        const body = await request.json();
+        if (path === "/admit") {
+          admits.push(body);
+          return safety.admit(body);
+        }
+        if (path === "/block") {
+          if (!safety.block) return new Response(null, { status: 503 });
+          blocks.push(body);
+        } else if (path === "/report") reports.push(body);
+        else return new Response(null, { status: 404 });
         return Response.json({ outcome: "recorded" });
       },
       SPEECH: async (request) => {
@@ -80,6 +99,9 @@ function runtime(requireEntitlement = "false", persist, authTtl = 900_000) {
   };
   mf.speechCalls = () => speechCalls;
   mf.reports = () => reports;
+  mf.blocks = () => blocks;
+  mf.admits = () => admits;
+  mf.safety = safety;
   return mf;
 }
 const TV_CREDENTIAL = `TV ABCDEFGH.${"0a".repeat(32)}`;
@@ -1212,6 +1234,245 @@ test("a TV that hosts without a seat removes and reports as its account", async 
     b.ws.close();
     c.ws.close();
     tv.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a player blocks another, which removes nobody; the host's block removes for good", async () => {
+  const mf = runtime();
+  try {
+    const { id } = await (await post(mf, "/matches", territory)).json();
+    const a = await connect(mf, id, "a", "Asha");
+    const b = await connect(mf, id, "b", "Rude name");
+    const c = await connect(mf, id, "c", "Cy");
+    const lobby = (await a.next((m) => m.type === "snapshot" && m.snapshot.players.length === 3))
+      .snapshot;
+    const [first, rude, third] = lobby.players.map((p) => p.id);
+
+    c.ws.send(JSON.stringify({ kind: "block", player: rude }));
+    assert.deepEqual(await c.next((m) => m.type === "blocked"), { type: "blocked", player: rude });
+    assert.deepEqual(mf.blocks(), [
+      { game: "avoidant", name: "Rude name", blocked: rude, blocker: third },
+    ]);
+    // Nobody blocks themselves or someone who is not in the room.
+    for (const player of [third, crypto.randomUUID()]) {
+      c.ws.send(JSON.stringify({ kind: "block", player }));
+      assert.equal((await c.next((m) => m.type === "error")).error, "Cannot block player");
+    }
+    assert.equal(mf.blocks().length, 1);
+
+    // A block the Accounts service did not take removes nobody, whoever sent it.
+    mf.safety.block = false;
+    for (const from of [c, a]) {
+      from.ws.send(JSON.stringify({ kind: "block", player: rude }));
+      assert.equal(
+        (await from.next((m) => m.type === "error")).error,
+        "Block not recorded; try again",
+      );
+    }
+    assert.equal(mf.blocks().length, 1);
+    // The blocked player is still seated: reconnecting takes the same seat.
+    const again = await connect(mf, id, "b", "Rude name");
+    assert.deepEqual(
+      (await again.next((m) => m.type === "snapshot")).snapshot.players.map((p) => p.id),
+      [first, rude, third],
+    );
+
+    mf.safety.block = true;
+    a.ws.send(JSON.stringify({ kind: "block", player: rude }));
+    assert.deepEqual(await a.next((m) => m.type === "blocked"), { type: "blocked", player: rude });
+    assert.deepEqual(mf.blocks()[1], {
+      game: "avoidant",
+      name: "Rude name",
+      blocked: rude,
+      blocker: first,
+    });
+    const after = (await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 2))
+      .snapshot;
+    assert.deepEqual(
+      after.players.map((p) => p.name),
+      ["Asha", "Cy"],
+    );
+    // Every screen of theirs is told.
+    for (const screen of [b, again])
+      assert.deepEqual(await screen.next((m) => m.type === "removed"), { type: "removed" });
+    const refused = await post(mf, `/matches/${id}/connect`, { name: "Other name" }, "b");
+    assert.equal(refused.status, 409);
+    assert.deepEqual(await refused.json(), { error: "Removed from this game" });
+    a.ws.close();
+    c.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a TV that hosts without a seat blocks as its account, which removes the player", async () => {
+  const mf = runtime();
+  try {
+    const from = { Authorization: TV_CREDENTIAL, "Content-Type": "application/json" };
+    const created = await mf.dispatchFetch("https://game.example/matches", {
+      method: "POST",
+      headers: from,
+      body: JSON.stringify({ ...territory, hostOnly: true }),
+    });
+    const { id } = await created.json();
+    const tv = await hostSocket(mf, id, from);
+    const b = await connect(mf, id, "b");
+    const c = await connect(mf, id, "c", "Cy");
+    const [rude] = (
+      await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 2)
+    ).snapshot.players.map((p) => p.id);
+    tv.ws.send(JSON.stringify({ kind: "block", player: rude }));
+    await c.next((m) => m.type === "snapshot" && m.snapshot.players.length === 1);
+    assert.deepEqual(await b.next((m) => m.type === "removed"), { type: "removed" });
+    assert.deepEqual(tv.errors, []);
+    // A player who typed no name is named by seat, and the TV's account is the blocker.
+    const [{ blocker, ...sent }] = mf.blocks();
+    assert.deepEqual(sent, { game: "avoidant", name: "Player 1", blocked: rude });
+    assert.match(blocker, /^[0-9a-f-]{36}$/);
+    assert.notEqual(blocker, rude);
+    c.ws.close();
+    tv.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a blocked or banned account is not seated; a check that fails seats nobody", async () => {
+  const mf = runtime();
+  try {
+    // The stand-in holds blocks as pairs, in the order blocker then blocked, and bans.
+    const pairs = [];
+    const banned = [];
+    mf.safety.admit = ({ account, others }) =>
+      Response.json({
+        refusal: banned.includes(account)
+          ? "banned"
+          : pairs.some(
+                (pair) => pair.includes(account) && others.some((other) => pair.includes(other)),
+              )
+            ? "blocked"
+            : null,
+      });
+    const [first, second, third] = ["a", "b", "c"].map(actorId);
+    const { id } = await (await post(mf, "/matches", territory)).json();
+    // Making a match asks about the account alone.
+    assert.deepEqual(mf.admits(), [{ account: first, others: [] }]);
+    const a = await connect(mf, id, "a", "Asha");
+    const c = await connect(mf, id, "c", "Cy");
+    await a.next((m) => m.type === "snapshot" && m.snapshot.players.length === 2);
+    // Its maker was seated with it, and is not asked about again.
+    assert.deepEqual(mf.admits().slice(1), [{ account: third, others: [first] }]);
+
+    // Either direction refuses, against any seated account, without saying who blocked whom.
+    for (const pair of [
+      [first, second],
+      [second, first],
+      [third, second],
+      [second, third],
+    ]) {
+      pairs.splice(0, pairs.length, pair);
+      const refused = await post(mf, `/matches/${id}/connect`, { name: "Bo" }, "b");
+      assert.equal(refused.status, 403);
+      assert.deepEqual(await refused.json(), { error: "You can't join this game" });
+      assert.deepEqual(mf.admits().at(-1), { account: second, others: [first, third] });
+    }
+    // A block between accounts that are not here refuses nobody.
+    pairs.splice(0, pairs.length, [second, crypto.randomUUID()]);
+    const b = await connect(mf, id, "b", "Bo");
+    assert.deepEqual(
+      (
+        await a.next((m) => m.type === "snapshot" && m.snapshot.players.length === 3)
+      ).snapshot.players.map((p) => p.id),
+      [first, third, second],
+    );
+    pairs.length = 0;
+    a.ws.close();
+    b.ws.close();
+    c.ws.close();
+
+    // A ban refuses joining and making a match.
+    const other = (await (await post(mf, "/matches", territory)).json()).id;
+    banned.push(second, first);
+    const join = await post(mf, `/matches/${other}/connect`, { name: "Bo" }, "b");
+    assert.equal(join.status, 403);
+    assert.deepEqual(await join.json(), { error: "This account can't play with others" });
+    const make = await post(mf, "/matches", territory);
+    assert.equal(make.status, 403);
+    assert.deepEqual(await make.json(), { error: "This account can't play with others" });
+    banned.length = 0;
+
+    // No answer: nobody is seated and no match is made, and both may be asked again.
+    mf.safety.admit = () => new Response(null, { status: 503 });
+    for (const [path, body, actor] of [
+      [`/matches/${other}/connect`, { name: "Bo" }, "b"],
+      ["/matches", territory, "a"],
+    ]) {
+      const unchecked = await post(mf, path, body, actor);
+      assert.equal(unchecked.status, 503);
+      assert.deepEqual(await unchecked.json(), { error: "Try again" });
+    }
+    // An account already seated reconnects without a check.
+    const asked = mf.admits().length;
+    const back = await connect(mf, id, "b", "Bo");
+    assert.equal(mf.admits().length, asked);
+    back.ws.close();
+    mf.safety.admit = () => Response.json({ refusal: null });
+    const seated = await connect(mf, other, "b", "Bo");
+    assert.deepEqual(
+      (await seated.next((m) => m.type === "snapshot")).snapshot.players.map((p) => p.id),
+      [first, second],
+    );
+    seated.ws.close();
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test("a seatless host counts at admission and reconnects unchecked; an answer for a changed room is asked again", async () => {
+  const mf = runtime();
+  try {
+    const from = { Authorization: TV_CREDENTIAL, "Content-Type": "application/json" };
+    const created = await mf.dispatchFetch("https://game.example/matches", {
+      method: "POST",
+      headers: from,
+      body: JSON.stringify({ ...territory, hostOnly: true }),
+    });
+    const { id } = await created.json();
+    const host = actorId("a");
+    assert.deepEqual(mf.admits(), [{ account: host, others: [] }]);
+    // The first answer about one account waits until the test lets it go.
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    let slow;
+    mf.safety.admit = async ({ account }) => {
+      if (slow === undefined) {
+        slow = account;
+        await held;
+      }
+      return Response.json({ refusal: null });
+    };
+    const joining = post(mf, `/matches/${id}/connect`, { name: "Bo" }, "b");
+    for (let waited = 0; slow === undefined && waited < 5000; waited += 10)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    // The room is not locked while it waits: another player is seated meanwhile.
+    const c = await connect(mf, id, "c", "Cy");
+    const third = actorId("c");
+    release();
+    assert.equal((await joining).status, 200);
+    assert.deepEqual(
+      mf.admits().filter((asked) => asked.account === slow),
+      [
+        { account: slow, others: [host] },
+        { account: slow, others: [host, third] },
+      ],
+    );
+    // The hosting screen made the room: its return is not checked.
+    mf.safety.admit = () => new Response(null, { status: 503 });
+    const tv = await hostSocket(mf, id, from);
+    tv.ws.close();
+    c.ws.close();
   } finally {
     await mf.dispose();
   }

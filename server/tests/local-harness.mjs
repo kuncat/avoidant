@@ -60,6 +60,15 @@ export async function startLocalMultiplayer({
         PACKAGED_TV_ORIGINS: "null,file://com.kuncat.carrom-webos",
         ACCOUNT_API: "https://accounts.test",
       },
+      serviceBindings: {
+        // Nobody is banned or blocked here; blocks and reports are taken and dropped.
+        PLAYER_SAFETY: async (request) =>
+          Response.json(
+            new URL(request.url).pathname === "/admit"
+              ? { refusal: null }
+              : { outcome: "recorded" },
+          ),
+      },
       outboundService: async (request) => {
         if (new URL(request.url).pathname === "/sql") return pg.fetch(request);
         return Response.json({

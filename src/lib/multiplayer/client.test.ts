@@ -212,3 +212,54 @@ it("a report that the socket never answered fails when the connection is lost", 
   await expect(waiting).rejects.toThrow();
   client.close();
 });
+
+it("blocks a player, hearing the server's words when it does not", async () => {
+  const sockets = fakeSockets();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+  const report = vi.fn();
+  const client = new MatchClient(config, "match", "me", vi.fn(), report, () => "Name");
+  await client.connect();
+  const say = (value: unknown) => sockets[0].onmessage!({ data: JSON.stringify(value) });
+
+  const blocked = client.blockPlayer("rude");
+  const unrecorded = client.blockPlayer("rude");
+  const reported = client.reportPlayer("rude");
+  expect(sockets[0].sent.map((text) => JSON.parse(text))).toEqual([
+    { kind: "block", player: "rude" },
+    { kind: "block", player: "rude" },
+    { kind: "report", player: "rude" },
+  ]);
+  say({ type: "blocked", player: "rude" });
+  await blocked;
+  // A refusal answers the oldest block still waiting, and no report.
+  say({ type: "error", error: "Block not recorded; try again" });
+  await expect(unrecorded).rejects.toThrow("Block not recorded; try again");
+  say({ type: "reported", player: "rude" });
+  await reported;
+  expect(report).not.toHaveBeenCalled();
+
+  // A block the socket never answered fails when the connection is lost.
+  const waiting = client.blockPlayer("ghost");
+  sockets[0].onclose!({ code: 1006 });
+  await expect(waiting).rejects.toThrow();
+  client.close();
+});
+
+it("a display that only watches blocks nobody", async () => {
+  const sockets = fakeSockets();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ticket: "test" })));
+  const client = new MatchClient(
+    config,
+    "match",
+    "",
+    vi.fn(),
+    vi.fn(),
+    () => "",
+    undefined,
+    "capability",
+  );
+  await client.connect();
+  await expect(client.blockPlayer("rude")).rejects.toThrow();
+  expect(sockets[0].sent).toEqual([]);
+  client.close();
+});

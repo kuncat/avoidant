@@ -195,7 +195,7 @@
     const seat = snapshot?.players[index];
     return seat?.removed ? m.players_removed_tag() : seat?.name || m.default_player_name();
   }
-  /** The players panel: the other people here, to report or, as host, remove. */
+  /** The players panel: the other people here, to report, block or, as host, remove. */
   let playersOpen = $state(false);
   let others = $derived(
     (snapshot?.players ?? [])
@@ -721,5 +721,7 @@
     onremove={(id) => client?.remove(id)}
     onreport={(id) =>
       client?.reportPlayer(id) ?? Promise.reject(new Error(m.error_connection_interrupted()))}
+    onblock={(id) =>
+      client?.blockPlayer(id) ?? Promise.reject(new Error(m.error_connection_interrupted()))}
   />
 </div>

@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from "node:module";
 
 // Exercise the actual room lifecycle with a storage double and no wall-clock wait.
 const source = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8").replace(
-  /^import .*;\n/gm,
+  /^import [^;]*;\n/gm,
   "",
 );
 const sharedModule = new URL("../../../kuncat.com/multiplayer/server.ts", import.meta.url).href;

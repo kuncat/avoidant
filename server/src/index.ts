@@ -4,6 +4,13 @@ import { inputBody } from "../../../kuncat.com/multiplayer/room/body";
 import { directory, openGames, publish, metric } from "../../../kuncat.com/multiplayer/server";
 import { authorizePlayer, type GameAccess } from "../../../kuncat.com/multiplayer/room/access";
 import { nameAllowed } from "../../../kuncat.com/multiplayer/room/names";
+import {
+  REFUSAL_WORDS,
+  UNCHECKED,
+  playRefusal,
+  recordBlock,
+  recordReport,
+} from "../../../kuncat.com/multiplayer/room/safety";
 /** Released: any account joins; hosting needs the Games subscription. */
 const AVOIDANT_ACCESS: GameAccess = {
   game: "Avoidant",
@@ -19,8 +26,9 @@ import { rules, type Result, type Snapshot } from "./rules";
 
 interface Env extends HistoryEnv {
   SPEECH?: SpeechService;
-  /** The Accounts service's private entrypoint that records one player's report of another. */
-  PLAYER_REPORTS?: Fetcher;
+  /** The Accounts service's private player-safety entrypoint: whether an account may be
+   * seated, and recording a block or a report. */
+  PLAYER_SAFETY: Fetcher;
   MATCHES: DurableObjectNamespace<MatchRoom>;
   INVITATIONS?: {
     registerTV(session: string, claim: string, expires: number): Promise<{ url: string }>;
@@ -417,6 +425,14 @@ export default {
           );
           if (!valid.ok) return reply({ error: "TV pairing expired or already used" }, 409);
         }
+        // An account the owner banned makes no match; no answer makes none either.
+        let refusal;
+        try {
+          refusal = await playRefusal(env.PLAYER_SAFETY, account.id, []);
+        } catch {
+          return reply({ error: UNCHECKED }, 503);
+        }
+        if (refusal) return reply({ error: REFUSAL_WORDS[refusal] }, 403);
         const id = crypto.randomUUID();
         response = await env.MATCHES.get(env.MATCHES.idFromName(id)).fetch(
           new Request("https://internal/create", {
@@ -486,17 +502,39 @@ export default {
           return reply({ error: "Invalid host request" }, 400);
         if (tvCredential && input.host !== true)
           return reply({ error: "A TV hosts without a seat" }, 403);
-        response = await env.MATCHES.get(env.MATCHES.idFromName(match![1])).fetch(
-          new Request("https://internal/connect", {
-            method: "POST",
-            body: JSON.stringify({
-              actor: input.host ? `host:${account.id}` : account.id,
-              host: input.host === true,
-              authExpires: account.expiresAt,
-              name: input.name,
+        // Whether a new account may be seated is asked here, never inside the room's lock:
+        // waiting on another service there held every other request. The room can change
+        // meanwhile, so an answer counts only for the accounts it was asked about.
+        const room = env.MATCHES.get(env.MATCHES.idFromName(match![1]));
+        let admitted: string[] | undefined;
+        while (true) {
+          response = await room.fetch(
+            new Request("https://internal/connect", {
+              method: "POST",
+              body: JSON.stringify({
+                actor: input.host ? `host:${account.id}` : account.id,
+                host: input.host === true,
+                authExpires: account.expiresAt,
+                name: input.name,
+                admitted,
+              }),
             }),
-          }),
-        );
+          );
+          if (response.status !== 428) break;
+          const { others } = (await response.json()) as { others: string[] };
+          let refusal;
+          try {
+            refusal = await playRefusal(env.PLAYER_SAFETY, account.id, others);
+          } catch {
+            metric("avoidant", "room.join", 1, "unchecked");
+            return reply({ error: UNCHECKED }, 503);
+          }
+          if (refusal) {
+            metric("avoidant", "room.join", 1, refusal);
+            return reply({ error: REFUSAL_WORDS[refusal] }, 403);
+          }
+          admitted = others;
+        }
         if (response.ok) {
           const data = (await response.json()) as {
             ticket: string;
@@ -713,7 +751,8 @@ export class MatchRoom extends DurableObject<Env> {
       }
   }
   /** A report of `player` by `actor`, with both accounts and the name the room showed; the
-   * reporter sends only an id it was shown. Undefined when there is nobody to report. */
+   * reporter sends only an id it was shown. Undefined when there is nobody to report. A block
+   * is of the same players, by the same rule. */
   private report(actor: string, player: string) {
     const saved = this.saved!;
     const reporter = actor.replace(/^host:/, "");
@@ -731,6 +770,17 @@ export class MatchRoom extends DurableObject<Env> {
       reporter,
     };
   }
+  /** The host takes `player` out for good. Returns the rules' refusal, if any, having changed
+   * nothing. Call inside the room's lock. */
+  private async remove(actor: string, player: string): Promise<string | null> {
+    const command = { kind: "remove", actor, player, now: Date.now() };
+    const result = await rules(this.saved!.state, command);
+    await this.persist(result, command);
+    if (result.error) return result.error;
+    await this.expel(player);
+    this.broadcast();
+    return null;
+  }
   private broadcast() {
     const payload = JSON.stringify({
       type: "snapshot",
@@ -747,6 +797,64 @@ export class MatchRoom extends DurableObject<Env> {
         ws.close(1011, "Send failed");
       }
     }
+  }
+  /** Seats the account, or lets its screen back in, and issues a socket ticket. Runs inside
+   * the room's lock, so it asks the Accounts service nothing: a new account is seated only when
+   * the Worker says it was admitted with exactly the accounts here now (`admitted`). Otherwise
+   * the answer is those accounts (428), for the Worker to ask about and come back. */
+  private async admit(input: {
+    actor: string;
+    host: boolean;
+    authExpires: number;
+    name?: string;
+    admitted?: string[];
+  }): Promise<Response> {
+    const { actor, host, authExpires, name, admitted } = input;
+    const saved = this.saved!;
+    if (host) {
+      // The screen that created the room controls it and takes no seat.
+      if (saved.host !== actor) return json({ error: "Not this game's host" }, 403);
+    } else {
+      const command = {
+        kind: "join",
+        actor,
+        name,
+        now: Date.now(),
+      };
+      const result = await rules(saved.state, command);
+      const seated = saved.snapshot.players.filter((p) => !p.removed).map((p) => p.id);
+      if (!result.error && !seated.includes(actor)) {
+        // Newly seated: with the host's account and every account in the match.
+        const others = [...(saved.host ? [saved.host.replace(/^host:/, "")] : []), ...seated];
+        if (admitted?.join() !== others.join()) return json({ others }, 428);
+      }
+      await this.persist(result, command);
+      metric("avoidant", "room.join", 1, result.error ? "unavailable" : "ok");
+      if (result.error) return json({ error: result.error }, 409);
+    }
+    const ticket = crypto.randomUUID();
+    const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({
+      prefix: "ticket:",
+    });
+    // Bounded transient tickets, including reconnects that never upgraded.
+    for (const [key, value] of tickets)
+      if ((value as { expires: number }).expires < Date.now()) await this.ctx.storage.delete(key);
+    if ([...tickets.values()].filter((t) => !t.readOnly && t.expires > Date.now()).length >= 32)
+      return json({ error: "Too many pending connections" }, 429);
+    await this.ctx.storage.put(`ticket:${ticket}`, {
+      actor,
+      authExpires,
+      expires: Date.now() + 30_000,
+    });
+    this.broadcast();
+    return json({
+      ticket,
+      preview: {
+        map: saved.map,
+        mode: saved.snapshot.options.mode,
+        bordering: saved.snapshot.options.bordering,
+      },
+    });
   }
   async fetch(request: Request): Promise<Response> {
     // Serialize fetch and WS mutations across every awaited storage operation.
@@ -961,53 +1069,7 @@ export class MatchRoom extends DurableObject<Env> {
         });
         return json({ ticket });
       }
-      if (url.pathname === "/connect") {
-        const { actor, host, authExpires, name } = (await request.json()) as {
-          actor: string;
-          host: boolean;
-          authExpires: number;
-          name?: string;
-        };
-        if (host) {
-          // The screen that created the room controls it and takes no seat.
-          if (this.saved.host !== actor) return json({ error: "Not this game's host" }, 403);
-        } else {
-          const command = {
-            kind: "join",
-            actor,
-            name,
-            now: Date.now(),
-          };
-          const result = await rules(this.saved.state, command);
-          await this.persist(result, command);
-          metric("avoidant", "room.join", 1, result.error ? "unavailable" : "ok");
-          if (result.error) return json({ error: result.error }, 409);
-        }
-        const ticket = crypto.randomUUID();
-        const tickets = await this.ctx.storage.list<{ expires: number; readOnly?: boolean }>({
-          prefix: "ticket:",
-        });
-        // Bounded transient tickets, including reconnects that never upgraded.
-        for (const [key, value] of tickets)
-          if ((value as { expires: number }).expires < Date.now())
-            await this.ctx.storage.delete(key);
-        if ([...tickets.values()].filter((t) => !t.readOnly && t.expires > Date.now()).length >= 32)
-          return json({ error: "Too many pending connections" }, 429);
-        await this.ctx.storage.put(`ticket:${ticket}`, {
-          actor,
-          authExpires,
-          expires: Date.now() + 30_000,
-        });
-        this.broadcast();
-        return json({
-          ticket,
-          preview: {
-            map: this.saved.map,
-            mode: this.saved.snapshot.options.mode,
-            bordering: this.saved.snapshot.options.bordering,
-          },
-        });
-      }
+      if (url.pathname === "/connect") return this.admit(await request.json());
       if (
         url.pathname.endsWith("/socket") &&
         request.headers.get("Upgrade")?.toLowerCase() === "websocket"
@@ -1059,8 +1121,10 @@ export class MatchRoom extends DurableObject<Env> {
     });
   }
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
-    // A report is sent to the Accounts service once the room's lock is released.
-    let report: object | undefined;
+    // A report or a block is sent to the Accounts service once the room's lock is released.
+    let report: Parameters<typeof recordReport>[1] | undefined;
+    let block: typeof report;
+    let actor = "";
     await this.ctx.blockConcurrencyWhile(async () => {
       const a = ws.deserializeAttachment() as Attachment;
       if (!this.saved || Date.now() > a.expires) {
@@ -1096,16 +1160,15 @@ export class MatchRoom extends DurableObject<Env> {
           if (!report) ws.send(JSON.stringify({ type: "error", error: "Cannot report player" }));
           return;
         }
+        if (input.kind === "block" && typeof input.player === "string") {
+          block = this.report(a.actor, input.player);
+          actor = a.actor;
+          if (!block) ws.send(JSON.stringify({ type: "error", error: "Cannot block player" }));
+          return;
+        }
         if (input.kind === "remove" && typeof input.player === "string") {
-          const command = { kind: "remove", actor: a.actor, player: input.player, now: Date.now() };
-          const result = await rules(this.saved.state, command);
-          await this.persist(result, command);
-          if (result.error) {
-            ws.send(JSON.stringify({ type: "error", error: result.error }));
-            return;
-          }
-          await this.expel(input.player);
-          this.broadcast();
+          const error = await this.remove(a.actor, input.player);
+          if (error) ws.send(JSON.stringify({ type: "error", error }));
           return;
         }
         let command: unknown;
@@ -1131,25 +1194,28 @@ export class MatchRoom extends DurableObject<Env> {
         ws.send(JSON.stringify({ type: "error", error: "Invalid action" }));
       }
     });
-    if (!report) return;
-    let recorded = false;
-    try {
-      const response = await this.environment.PLAYER_REPORTS?.fetch("https://internal/report", {
-        method: "POST",
-        body: JSON.stringify(report),
-        signal: AbortSignal.timeout(5000),
-      });
-      recorded = response?.ok === true;
-    } catch {
-      /* Told to the reporter below. */
-    }
-    ws.send(
-      JSON.stringify(
-        recorded
-          ? { type: "reported", player: (report as { reported: string }).reported }
+    const say = (message: unknown) => {
+      // The screen may have gone while the Accounts service answered.
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+    };
+    if (report)
+      say(
+        (await recordReport(this.environment.PLAYER_SAFETY, report))
+          ? { type: "reported", player: report.reported }
           : { type: "error", error: "Report not recorded; try again" },
-      ),
-    );
+      );
+    if (!block) return;
+    const { game, name, reported: blocked, reporter: blocker } = block;
+    if (!(await recordBlock(this.environment.PLAYER_SAFETY, { game, name, blocked, blocker }))) {
+      say({ type: "error", error: "Block not recorded; try again" });
+      return;
+    }
+    say({ type: "blocked", player: blocked });
+    // The host's block also removes the player, now that it is held. Anyone else's changes
+    // nothing here: the rules refuse their removal. The room may have changed meanwhile.
+    await this.ctx.blockConcurrencyWhile(async () => {
+      if (this.saved) await this.remove(actor, blocked);
+    });
   }
   webSocketClose(ws: WebSocket, code: number, reason: string) {
     ws.close(code, reason);

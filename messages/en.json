@@ -282,6 +282,8 @@
   "players_remove": "Remove",
   "players_report": "Report",
   "players_reported": "Reported",
+  "players_block": "Block",
+  "players_blocked": "Blocked",
   "players_removed": "The host removed you from the game.",
   "players_removed_tag": "Removed"
 }
